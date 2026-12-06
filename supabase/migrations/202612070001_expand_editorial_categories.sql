@@ -10,3 +10,10 @@ values
 on conflict (slug) do update
 set name = excluded.name,
     description = excluded.description;
+
+-- Add the Tabou editorial category.
+insert into public.categories (slug, name, description)
+values ('tabou', 'Tabou', 'Espace de discussion responsable sur les sujets sensibles et tabous : société, santé, relations, culture, croyances et enjeux contemporains.')
+on conflict (slug) do update
+set name = excluded.name,
+    description = excluded.description;
