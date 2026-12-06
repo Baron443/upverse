@@ -42,3 +42,11 @@ on conflict (content_id, language_code) do update
 set title = excluded.title,
     summary = excluded.summary,
     body = excluded.body;
+
+
+-- Main editorial category: Manga.
+insert into public.categories (slug, name, description)
+values ('manga', 'Manga', 'Univers du manga : œuvres, genres, personnages, analyses, théories et découvertes.')
+on conflict (slug) do update
+set name = excluded.name,
+    description = excluded.description;
