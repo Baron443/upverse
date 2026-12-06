@@ -8,7 +8,7 @@ La recommandation technique est **Supabase + PostgreSQL** :
 - Row Level Security (RLS) contrôle l'accès aux lignes directement dans la base.
 - Supabase Storage pourra héberger les images et médias.
 
-Cette proposition ne crée pas encore de projet Supabase et n'active aucun service payant. Le fichier SQL associé est un brouillon à relire avant exécution.
+Cette proposition ne crée pas encore de projet Supabase et n'active aucun service payant. Le SQL reste une première migration à tester dans un projet neuf avant toute mise en production.
 
 ## Pourquoi ne pas garder uniquement GitHub Pages ?
 
@@ -20,7 +20,7 @@ GitHub Pages sert des fichiers statiques. Il ne fournit pas de base de données 
 |---|---|---|
 | Identité | profiles, user_roles | Profils et rôles |
 | Éditorial | categories, contents, content_translations | Articles et versions linguistiques |
-| Quiz | quizzes, quiz_questions, quiz_options, quiz_attempts | Questions, réponses et résultats |
+| Quiz | quizzes, quiz_questions, quiz_options, private.quiz_answer_keys, quiz_attempts | Questions, options publiques, corrigés privés et résultats |
 | Favoris | favorites | Contenus enregistrés par membre |
 | Défis | challenges, user_challenges | Défis et participation |
 | Apprentissage | learning_paths, lessons, lesson_progress | Parcours, leçons et progression |
@@ -47,13 +47,13 @@ Un contenu ne devient public qu'après validation. Les traductions sont liées a
 
 1. Activer RLS sur toutes les tables exposées.
 2. Vérifier les autorisations côté serveur et dans PostgreSQL, jamais uniquement dans l'interface.
-3. Ne jamais placer la clé `service_role`, un mot de passe ou un secret dans le code frontend ou GitHub.
+3. Utiliser une clé publishable dans le navigateur ; garder toute clé secret côté serveur uniquement. Ne jamais placer un mot de passe ou un secret dans GitHub.
 4. Restreindre la création et l'attribution des rôles privilégiés au propriétaire.
 5. Valider les entrées, limiter les abus et journaliser les actions administratives.
 6. Prévoir sauvegardes, restauration et procédure de suppression des comptes.
 7. Tester les politiques avec des comptes membre, éditeur, modérateur et propriétaire avant ouverture publique.
 
-## Déploiement par étapes
+## Corrigés de quiz et initialisation du propriétaire\n\nLes options visibles par le navigateur ne contiennent pas l'indicateur de bonne réponse. Les corrigés sont stockés dans le schéma privé PostgreSQL `private` et ne sont accessibles qu'au rôle serveur. La correction d'un quiz doit être exécutée dans une Edge Function ou un backend de confiance.\n\nLe premier rôle `owner` doit être attribué manuellement à l'UUID du compte propriétaire depuis le SQL Editor après création de ce compte. Il ne faut jamais autoriser l'inscription publique à attribuer le rôle `owner`.\n\n## Déploiement par étapes
 
 1. Valider le fournisseur et le modèle de données.
 2. Créer le projet Supabase et conserver les identifiants privés hors du dépôt.
@@ -67,5 +67,6 @@ Un contenu ne devient public qu'après validation. Les traductions sont liées a
 
 - Aucune base de données n'a encore été créée ou connectée.
 - Aucun compte utilisateur ni rôle n'a été créé.
-- Le SQL est un point de départ, pas une migration exécutée ni un audit de sécurité.
+- Le SQL est une première migration de développement, pas une migration exécutée ni un audit de sécurité.
 - Les contenus de démonstration du site ne doivent pas être considérés comme une base éditoriale définitive.
+\n## Région et clés API\n\nPour un lancement initial depuis le Congo et un public international, comparer les temps de réponse réels avant de figer la région. Supabase ne propose actuellement pas de région en Afrique ; Paris (`eu-west-3`) ou Frankfurt (`eu-central-1`) sont des candidats européens à tester. La région d'un projet ne peut pas être changée après sa création sans migration vers un nouveau projet.\n\nPour le frontend, utiliser uniquement une clé **publishable**. Les clés **secret** contournent RLS et doivent rester dans les Edge Functions ou un backend contrôlé. Supabase annonce la dépréciation progressive des anciennes clés `anon` et `service_role` au début de 2027 ; le projet doit donc privilégier les nouvelles clés `sb_publishable_...` et `sb_secret_...`.\n
