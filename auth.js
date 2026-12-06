@@ -8,6 +8,7 @@ let emailMode = "signup";
 let pendingPhone = "";
 let currentUser = null;
 let profileBusy = false;
+let profileComplete = false;
 
 function status(message = "", isError = false) {
   authStatus.textContent = message;
@@ -27,6 +28,10 @@ function openAuth() {
   else showPanel("authChoices");
 }
 function closeAuth() {
+  if (currentUser && !profileComplete) {
+    status("Choisis ton pseudo pour terminer la création de ton compte.", true);
+    return;
+  }
   authModal.classList.remove("open");
   authModal.setAttribute("aria-hidden", "true");
 }
@@ -61,12 +66,15 @@ async function refreshProfile() {
       .select("username, avatar_url").eq("id", currentUser.id).single();
     if (error) throw error;
     if (!data.username) {
+      profileComplete = false;
       showPanel("profileSetup");
       updateNav("Finaliser");
     } else {
+      profileComplete = true;
       showSignedIn(data.username, data.avatar_url);
     }
   } catch (error) {
+    profileComplete = false;
     console.error("UPVERSE profile:", error);
     showPanel("profileSetup");
     updateNav("Finaliser");
@@ -233,6 +241,7 @@ $("#authLogout").addEventListener("click", async () => {
   if (error) status(error.message, true);
   else {
     currentUser = null;
+    profileComplete = false;
     updateNav("");
     showPanel("authChoices");
     status("Tu es déconnecté.");
