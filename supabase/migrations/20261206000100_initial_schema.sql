@@ -120,6 +120,7 @@ create table private.quiz_answer_keys (
   question_id uuid primary key references public.quiz_questions(id) on delete cascade,
   correct_option_id uuid not null references public.quiz_options(id) on delete cascade
 );
+alter table private.quiz_answer_keys enable row level security;
 revoke all on table private.quiz_answer_keys from public, anon, authenticated;
 grant select, insert, update, delete on table private.quiz_answer_keys to service_role;
 
