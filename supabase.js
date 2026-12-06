@@ -203,11 +203,10 @@ authForm?.addEventListener("submit", async (event) => {
       });
       if (error) throw error;
       if (data.session) {
-        showAuthMessage("Compte créé et connecté. Bienvenue dans l'UPVERSE.");
         closeAuth();
       } else {
-        showAuthMessage("Compte créé. Vérifie ta boîte e-mail et confirme ton adresse avant de te connecter.");
         setAuthMode("login");
+        showAuthMessage("Compte créé. Vérifie ta boîte e-mail et confirme ton adresse avant de te connecter.");
       }
     } else if (authMode === "login") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
