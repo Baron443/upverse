@@ -327,7 +327,10 @@ create policy "option_translations_read" on public.quiz_option_translations for 
 create policy "option_translations_manage" on public.quiz_option_translations for all to authenticated using (public.is_staff()) with check (public.is_staff());
 
 -- Private member data.
-create policy "attempts_own" on public.quiz_attempts for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+-- Members may read their own results. Quiz attempts are inserted by a trusted
+-- server-side grading function only; clients cannot forge scores or edit attempts.
+create policy "attempts_read_own" on public.quiz_attempts
+for select to authenticated using (user_id = (select auth.uid()));
 create policy "favorites_own" on public.favorites for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy "user_challenges_own" on public.user_challenges for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 create policy "lesson_progress_own" on public.lesson_progress for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
