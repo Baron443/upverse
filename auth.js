@@ -67,6 +67,8 @@ async function refreshProfile() {
     if (error) throw error;
     if (!data.username) {
       profileComplete = false;
+      authModal.classList.add("open");
+      authModal.setAttribute("aria-hidden", "false");
       showPanel("profileSetup");
       updateNav("Finaliser");
     } else {
