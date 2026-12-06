@@ -83,3 +83,5 @@ async function loadPublishedLaws() {
 }
 
 loadPublishedLaws();
+
+export { supabase };
