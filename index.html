@@ -28,6 +28,25 @@ section{padding:78px 0}.section-head{display:flex;align-items:end;justify-conten
 .newsletter{background:linear-gradient(110deg,#241844,#171225);border:1px solid #ffffff18;border-radius:24px;padding:34px;display:flex;justify-content:space-between;align-items:center;gap:22px}.newsletter h2{font:700 28px "Space Grotesk";margin:0 0 6px}.newsletter p{color:var(--muted);margin:0}.newsletter form{display:flex;gap:8px;max-width:440px;width:100%}.newsletter input{min-width:0;flex:1;background:#0e0c18;border:1px solid #ffffff25;border-radius:10px;padding:12px;color:white}.notice{font-size:12px;color:#bcb0d1;margin-top:10px;min-height:18px}
 footer{border-top:1px solid #ffffff12;padding:30px 0;color:#827d91;font-size:12px}.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.foot strong{color:#d8d2e5}
 .modal{position:fixed;inset:0;z-index:40;background:#05050bdc;display:none;place-items:center;padding:20px}.modal.open{display:grid}.modalbox{width:min(680px,100%);max-height:85vh;overflow:auto;background:#151421;border:1px solid #ffffff22;border-radius:22px;padding:30px;position:relative}.close{position:absolute;right:18px;top:15px;border:1px solid var(--line);background:transparent;color:white;border-radius:50%;width:35px;height:35px}.modalbox h2{font:700 31px "Space Grotesk";margin:12px 0}.modalbox p{color:#c0bacd;line-height:1.8}.audio-player{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0;padding:14px;background:#100f1b;border:1px solid #ffffff18;border-radius:14px}.audio-player button,.audio-player select{background:#211d32;color:#f4f2fb;border:1px solid #49405f;border-radius:9px;padding:9px 12px}.audio-status{width:100%;font-size:12px;color:#aaa6bb}.modal-tag{color:#c1aaff;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+
+.auth-user{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c7b4ff;font-size:12px}
+.auth-modal{position:fixed;inset:0;z-index:60;background:#05050be8;display:none;place-items:center;padding:18px}
+.auth-modal.open{display:grid}
+.auth-box{width:min(460px,100%);background:#151421;border:1px solid #ffffff24;border-radius:22px;padding:28px;position:relative;box-shadow:0 24px 80px #0009}
+.auth-box h2{font:700 28px "Space Grotesk";margin:8px 38px 8px 0}
+.auth-box>p{color:var(--muted);font-size:13px;margin:0 0 20px}
+.auth-close{position:absolute;right:16px;top:14px;border:1px solid var(--line);background:transparent;color:white;border-radius:50%;width:34px;height:34px}
+.auth-form{display:grid;gap:12px}
+.auth-form label{display:grid;gap:6px;color:#c9c3d6;font-size:12px}
+.auth-form input{width:100%;background:#0e0c18;border:1px solid #ffffff24;border-radius:10px;padding:12px;color:white;outline:none}
+.auth-form input:focus{border-color:var(--purple)}
+.auth-form button[type=submit]{width:100%;margin-top:4px}
+.auth-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
+.auth-link{border:0;background:transparent;color:#c4adff;padding:4px 0;font-size:12px}
+.auth-message{display:none;margin-top:14px;padding:11px 12px;border-radius:10px;background:#201a30;color:#d8caff;font-size:12px;line-height:1.5}
+.auth-message.show{display:block}
+@media(max-width:600px){.navright{gap:7px}.auth-user{max-width:85px}.navright .pill.primary{display:inline-flex;padding:8px 11px;font-size:12px}.auth-box{padding:22px}}
+
 @media(max-width:850px){.hero-grid,.philosophy{grid-template-columns:1fr}.laws-grid{grid-template-columns:1fr}.orb-stage{min-height:330px}.cards{grid-template-columns:repeat(2,1fr)}.newsletter{align-items:flex-start;flex-direction:column}.navlinks{gap:15px}}
 @media(max-width:600px){.wrap{width:min(100% - 28px,var(--max))}.nav{height:66px}.navlinks{display:none}.menu{display:inline-flex}.navright .pill.primary{display:none}.hero{padding:65px 0 48px}.hero h1{letter-spacing:-3px}.hero p{font-size:16px}.orb-stage{min-height:290px}.orb{width:190px;height:190px}.fc1{top:20px}.fc2{bottom:20px}.section-head{align-items:flex-start;flex-direction:column}.cards{grid-template-columns:1fr}.discovery{grid-template-columns:1fr;padding:25px}.principles{grid-template-columns:1fr}.newsletter{padding:25px}.newsletter form{flex-direction:column}.newsletter form button{width:100%}.searchline{align-items:flex-start;flex-direction:column}.foot{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
@@ -37,7 +56,7 @@ footer{border-top:1px solid #ffffff12;padding:30px 0;color:#827d91;font-size:12p
 <header><div class="wrap nav">
 <a class="brand" href="#">UP<span>VERSE</span></a>
 <nav class="navlinks"><a href="#explorer">Explorer</a><a href="#decouvrir">Découvrir</a><a href="#mentalite">Snipling Mentality</a></nav>
-<div class="navright"><a class="pill" href="#mentalite">Notre vision</a><a class="pill primary" href="#explorer">Entrer dans l'UPVERSE ↗</a><button class="pill menu" onclick="document.querySelector('#explorer').scrollIntoView()">Explorer ↓</button></div>
+<div class="navright"><a class="pill" href="#mentalite">Notre vision</a><button class="pill primary" id="authOpen" type="button">Se connecter</button><span class="auth-user" id="authUser" hidden></span><button class="pill" id="authSignOut" type="button" hidden>Déconnexion</button><button class="pill menu" onclick="document.querySelector('#explorer').scrollIntoView()">Explorer ↓</button></div>
 </div></header>
 <main>
 <section class="hero"><div class="wrap hero-grid">
@@ -71,6 +90,36 @@ footer{border-top:1px solid #ffffff12;padding:30px 0;color:#827d91;font-size:12p
 <section><div class="wrap"><div class="newsletter"><div><h2>Reste dans le mouvement.</h2><p>La newsletter sera activée dans une prochaine version.</p></div><form id="news"><input type="email" placeholder="Ton adresse e-mail" aria-label="Adresse e-mail" required><button class="pill primary" type="submit">Me tenir informé</button></form></div><div class="notice" id="notice" aria-live="polite"></div></div></section>
 </main>
 <footer><div class="wrap foot"><div><strong>UPVERSE</strong> — Entertain · Learn · Evolve</div><div>Un espace pour explorer, comprendre et évoluer.</div><div>© <span id="year"></span> UPVERSE</div></div></footer>
+
+<div class="auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="auth-box">
+    <button class="auth-close" id="authClose" type="button" aria-label="Fermer">×</button>
+    <div class="eyebrow">Ton espace UPVERSE</div>
+    <h2 id="authTitle">Bienvenue dans l'UPVERSE.</h2>
+    <p id="authIntro">Connecte-toi ou crée ton compte pour retrouver progressivement ton espace personnel.</p>
+    <form class="auth-form" id="authForm">
+      <label id="authNameWrap" hidden>Nom affiché
+        <input id="authName" name="name" type="text" maxlength="60" autocomplete="name" placeholder="Ton nom">
+      </label>
+      <label>Adresse e-mail
+        <input id="authEmail" name="email" type="email" required autocomplete="email" placeholder="nom@exemple.com">
+      </label>
+      <label id="authPasswordWrap">Mot de passe
+        <input id="authPassword" name="password" type="password" minlength="8" autocomplete="current-password" placeholder="8 caractères minimum">
+      </label>
+      <label id="authConfirmWrap" hidden>Confirmer le mot de passe
+        <input id="authConfirm" name="confirm" type="password" minlength="8" autocomplete="new-password" placeholder="Répète ton mot de passe">
+      </label>
+      <button class="pill primary" id="authSubmit" type="submit">Se connecter</button>
+    </form>
+    <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
+    <div class="auth-links">
+      <button class="auth-link" id="authSwitch" type="button">Créer un compte</button>
+      <button class="auth-link" id="authForgot" type="button">Mot de passe oublié ?</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="if(event.target===this)closeModal()"><div class="modalbox"><button class="close" onclick="closeModal()" aria-label="Fermer">×</button><div class="modal-tag" id="modalCategory"></div><h2 id="modalTitle"></h2><div class="audio-player"><button type="button" onclick="playArticleAudio()">▶ Écouter</button><button type="button" onclick="pauseArticleAudio()">Ⅱ Pause</button><button type="button" onclick="stopArticleAudio()">■ Arrêter</button><label>Vitesse <select id="audioRate"><option value="0.8">0,8×</option><option value="1" selected>1×</option><option value="1.2">1,2×</option><option value="1.5">1,5×</option></select></label><div class="audio-status" id="audioStatus">La voix dépend des langues disponibles sur ton appareil.</div></div><div id="modalBody"></div></div></div>
 <script>
 const articles=[
