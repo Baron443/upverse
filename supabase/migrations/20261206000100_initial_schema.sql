@@ -2,6 +2,8 @@
 -- REVIEW BEFORE RUNNING. This file does not provision a Supabase project.
 -- Keep privileged keys out of the browser and out of Git.
 
+begin;
+
 create extension if not exists pgcrypto;
 
 -- Private data is deliberately outside the API-exposed public schema.
@@ -382,3 +384,6 @@ with check (public.has_role('owner') or public.has_role('admin') or public.has_r
 -- Public clients can read quiz_options but cannot read private.quiz_answer_keys.
 -- Grade quiz submissions in a trusted Edge Function; never send the service_role
 -- key to the browser. Validate question/option membership and calculate score server-side.
+
+
+commit;
