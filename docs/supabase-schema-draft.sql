@@ -4,6 +4,11 @@
 
 create extension if not exists pgcrypto;
 
+-- Private data is deliberately outside the API-exposed public schema.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+grant usage on schema private to service_role;
+
 create type public.app_role as enum ('owner','admin','editor','moderator','translator','member');
 create type public.publication_status as enum ('draft','review','approved','published','archived');
 
@@ -95,7 +100,6 @@ create table public.quiz_options (
   id uuid primary key default gen_random_uuid(),
   question_id uuid not null references public.quiz_questions(id) on delete cascade,
   position integer not null check (position > 0),
-  is_correct boolean not null default false,
   unique (question_id, position)
 );
 
@@ -106,6 +110,16 @@ create table public.quiz_option_translations (
   option_text text not null,
   unique (option_id, language_code)
 );
+
+-- Correct answers must never be readable by anon/authenticated clients.
+-- Only trusted server-side code (for example a Supabase Edge Function using
+-- the service_role secret) may read this table to grade submissions.
+create table private.quiz_answer_keys (
+  question_id uuid primary key references public.quiz_questions(id) on delete cascade,
+  correct_option_id uuid not null references public.quiz_options(id) on delete cascade
+);
+revoke all on table private.quiz_answer_keys from public, anon, authenticated;
+grant select, insert, update, delete on table private.quiz_answer_keys to service_role;
 
 create table public.quiz_attempts (
   id uuid primary key default gen_random_uuid(),
@@ -350,3 +364,18 @@ with check (public.has_role('owner') or public.has_role('admin') or public.has_r
 -- NOTE: This first draft should receive a security review and automated RLS tests
 -- before it is run against a production project. Add audit logs, rate limits,
 -- content workflow transition validation, and storage bucket policies in later migrations.
+
+
+-- OWNER BOOTSTRAP (manual, once only):
+-- 1) Create your own account through Supabase Auth.
+-- 2) In the Supabase SQL Editor, obtain your user's UUID from Authentication > Users.
+-- 3) Replace the UUID below and run this statement while signed in as the project owner.
+-- Never expose this operation through a public signup form or browser code.
+-- insert into public.user_roles (user_id, role)
+-- values ('REPLACE-WITH-YOUR-AUTH-USER-UUID'::uuid, 'owner')
+-- on conflict do nothing;
+--
+-- QUIZ GRADING:
+-- Public clients can read quiz_options but cannot read private.quiz_answer_keys.
+-- Grade quiz submissions in a trusted Edge Function; never send the service_role
+-- key to the browser. Validate question/option membership and calculate score server-side.
