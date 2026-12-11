@@ -36,7 +36,7 @@ function closeAuth() {
   authModal.setAttribute("aria-hidden", "true");
 }
 function redirectUrl() {
-  return window.location.origin + window.location.pathname;
+  return new URL("./", window.location.href).href;
 }
 function updateNav(username) {
   authOpenButton.textContent = username ? "@" + username : "Connexion / Inscription";
@@ -74,6 +74,7 @@ async function refreshProfile() {
     } else {
       profileComplete = true;
       showSignedIn(data.username, data.avatar_url);
+      if (!window.location.pathname.endsWith("/app.html")) window.location.replace(new URL("./app.html", window.location.href).href);
     }
   } catch (error) {
     profileComplete = false;
@@ -245,6 +246,7 @@ $("#authLogout").addEventListener("click", async () => {
     currentUser = null;
     profileComplete = false;
     updateNav("");
+    if (window.location.pathname.endsWith("/app.html")) window.location.replace(new URL("./", window.location.href).href);
     showPanel("authChoices");
     status("Tu es déconnecté.");
   }
