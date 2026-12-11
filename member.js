@@ -63,7 +63,7 @@ if(page==="topic"){
  else{
   document.title=c.name+" — UPVERSE";$("#topicTitle").textContent=c.name;$("#topicDescription").textContent=c.description||"Explore les contenus de cet univers.";banner.classList.add("theme-"+c.slug);banner.style.backgroundImage='linear-gradient(90deg,rgba(8,8,18,.84),rgba(8,8,18,.12)),url("./assets/themes/'+c.slug+'.svg")';
   const found=articles.filter(a=>a.categorySlug===c.slug);
-  list.innerHTML=found.map(a=>'<article class="article '+artClass(c.slug)+'"><div class="article-art" style="background-image:url(./assets/themes/'+c.slug+'.svg)"></div><div class="article-body"><div class="meta">'+escapeHTML(a.category)+' · '+a.minutes+' min de lecture</div><h3>'+escapeHTML(a.title)+'</h3><p>'+escapeHTML(a.summary)+'</p><button class="read" data-article="'+escapeHTML(a.id)+'">Lire l’article ↗</button></div></article>').join("")||'<div class="empty">Les contenus de cet univers arrivent bientôt.</div>';
+  list.innerHTML=found.map(a=>'<article class="article theme-'+c.slug+' '+artClass(c.slug)+'"><div class="article-art" style="background-image:url(./assets/themes/'+c.slug+'.svg)"></div><div class="article-body"><div class="meta">'+escapeHTML(a.category)+' · '+a.minutes+' min de lecture</div><h3>'+escapeHTML(a.title)+'</h3><p>'+escapeHTML(a.summary)+'</p><button class="read" data-article="'+escapeHTML(a.id)+'">Lire l’article ↗</button></div></article>').join("")||'<div class="empty">Les contenus de cet univers arrivent bientôt.</div>';
  }
 }
 if(page==="profile"){
