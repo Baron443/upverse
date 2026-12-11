@@ -36,7 +36,7 @@ function closeAuth() {
   authModal.setAttribute("aria-hidden", "true");
 }
 function redirectUrl() {
-  return new URL("./app.html", window.location.href).href;
+  return new URL("./", window.location.href).href;
 }
 function updateNav(username) {
   authOpenButton.textContent = username ? "@" + username : "Connexion / Inscription";
