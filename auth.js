@@ -204,6 +204,9 @@ $("#profileForm").addEventListener("submit", async (event) => {
   button.disabled = true;
   try {
     status("Vérification de la disponibilité du pseudo…");
+    const { data: available, error: availabilityError } = await supabase.rpc("username_available", { candidate: username });
+    if (availabilityError) throw availabilityError;
+    if (!available) throw new Error("Ce pseudo est déjà utilisé. Choisis-en un autre.");
     let avatarUrl = null;
     const file = $("#avatarFile").files[0];
     if (file) {
@@ -216,9 +219,6 @@ $("#profileForm").addEventListener("submit", async (event) => {
       if (uploadError) throw uploadError;
       avatarUrl = supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
     }
-    const { data: available, error: availabilityError } = await supabase.rpc("username_available", { candidate: username });
-    if (availabilityError) throw availabilityError;
-    if (!available) throw new Error("Ce pseudo est déjà utilisé. Choisis-en un autre.");
     const displayName = $("#profileDisplayName")?.value.trim() || username;
     const updates = { username, display_name: displayName };
     if (avatarUrl) updates.avatar_url = avatarUrl;
