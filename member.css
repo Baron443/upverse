@@ -71,3 +71,18 @@ header{background:color-mix(in srgb,var(--bg) 92%,transparent);border-color:var(
 :root[data-theme="light"] .theme-card{background:#fff}
 :root[data-theme="light"] .profile-form input{background:#fff;color:#211a32}
 :root[data-theme="light"] .profile-form input[readonly]{background:#efedf5}
+
+:root[data-theme="light"] .navlinks{color:var(--muted)}
+:root[data-theme="light"] .law-card{background:#fff;border-color:#e3dced;color:#211a32}
+:root[data-theme="light"] .law-card p{color:#625a70}
+:root[data-theme="light"] .modal{background:#251b36aa}
+:root[data-theme="light"] .modalbox{background:#fff;color:#211a32}
+:root[data-theme="light"] .modalbox p{color:#514960}
+:root[data-theme="light"] .audio{background:#f0edf7;border-color:#ded8eb}
+:root[data-theme="light"] .audio button,:root[data-theme="light"] .audio select{background:#fff;color:#211a32;border-color:#d8d0e5}
+:root[data-theme="light"] .audio small{color:#6f687d}
+:root[data-theme="light"] .profile-form label{color:#514960}
+:root[data-theme="light"] .profile-form input{background:#fff;color:#211a32;border-color:#ded8eb}
+:root[data-theme="light"] .profile-form input[readonly]{background:#f0edf7}
+:root[data-theme="light"] .profile-card,.settings-card,.home-info,.home-stat,.latest-item,.theme-card{color:var(--text)}
+:root[data-theme="light"] .profile-message{color:#7041c5}
