@@ -13,7 +13,7 @@ if(profileError||!profile?.username){window.location.replace("./");throw new Err
 const displayName=profile.display_name||profile.username;
 function initials(v){return (v||"U").trim().slice(0,1).toUpperCase();}
 function renderNav(){
- const mini=$("#memberAvatar");if(mini){mini.textContent=profile.avatar_url?"":initials(displayName);mini.style.backgroundImage=profile.avatar_url?'url("'+profile.avatar_url+'")':"";mini.classList.toggle("has-image",!!profile.avatar_url);}
+ const mini=$("#memberAvatar");if(mini){mini.textContent="";mini.style.backgroundImage=profile.avatar_url?'url("'+profile.avatar_url+'")':"";mini.classList.toggle("has-image",!!profile.avatar_url);}
  const name=$("#memberProfileName");if(name)name.textContent="@"+profile.username;
 }
 renderNav();
@@ -32,7 +32,7 @@ if(contentError)console.error(contentError);
 const articles=(rows||[]).map(r=>{const t=Array.isArray(r.content_translations)?r.content_translations[0]:r.content_translations;return {...r,title:t?.title||"Sans titre",summary:t?.summary||"",body:Array.isArray(t?.body)?t.body:[],category:r.categories?.name||"Découvertes",categorySlug:r.categories?.slug||"decouvertes",minutes:r.reading_minutes||1};});
 function categoryCard(c){
  const count=articles.filter(a=>a.categorySlug===c.slug).length;
- return '<a class="theme-card '+artClass(c.slug)+'" href="./topic.html?category='+encodeURIComponent(c.slug)+'"><div class="theme-card-art" style="background-image:url(./assets/themes/'+encodeURIComponent(c.slug)+'.svg)"><span class="theme-card-label">'+escapeHTML(c.name)+'</span></div><div class="theme-card-body"><h3>'+escapeHTML(c.name)+'</h3><p>'+escapeHTML(c.description||"Un univers à découvrir.")+'</p><small>'+count+' contenu(s) · Explorer ↗</small></div></a>';
+ return '<a class="theme-card theme-'+escapeHTML(c.slug)+' '+artClass(c.slug)+'" href="./topic.html?category='+encodeURIComponent(c.slug)+'"><div class="theme-card-art" style="background-image:url(./assets/themes/'+encodeURIComponent(c.slug)+'.svg)"><span class="theme-card-label">'+escapeHTML(c.name)+'</span></div><div class="theme-card-body"><h3>'+escapeHTML(c.name)+'</h3><p>'+escapeHTML(c.description||"Un univers à découvrir.")+'</p><small>'+count+' contenu(s) · Explorer ↗</small></div></a>';
 }
 if(page==="explore"){
  const target=$("#allCategories");const list=(cats||[]).filter(c=>c.slug!=="snipling-mentality");
@@ -61,7 +61,7 @@ if(page==="topic"){
  const c=(cats||[]).find(x=>x.slug===key);const banner=$("#themeBanner"),list=$("#topicArticles");
  if(!c){$("#topicTitle").textContent="Univers introuvable";$("#topicDescription").textContent="Retourne dans Explorer pour choisir un thème.";list.innerHTML='<a class="read" href="./explore.html">Retour à Explorer ↗</a>';}
  else{
-  document.title=c.name+" — UPVERSE";$("#topicTitle").textContent=c.name;$("#topicDescription").textContent=c.description||"Explore les contenus de cet univers.";banner.classList.add("theme-"+c.slug);banner.style.backgroundImage='linear-gradient(90deg,rgba(8,8,18,.16),rgba(8,8,18,.58)),url("./assets/themes/'+c.slug+'.svg")';
+  document.title=c.name+" — UPVERSE";$("#topicTitle").textContent=c.name;$("#topicDescription").textContent=c.description||"Explore les contenus de cet univers.";banner.classList.add("theme-"+c.slug);banner.style.backgroundImage='linear-gradient(90deg,rgba(8,8,18,.84),rgba(8,8,18,.12)),url("./assets/themes/'+c.slug+'.svg")';
   const found=articles.filter(a=>a.categorySlug===c.slug);
   list.innerHTML=found.map(a=>'<article class="article '+artClass(c.slug)+'"><div class="article-art" style="background-image:url(./assets/themes/'+c.slug+'.svg)"></div><div class="article-body"><div class="meta">'+escapeHTML(a.category)+' · '+a.minutes+' min de lecture</div><h3>'+escapeHTML(a.title)+'</h3><p>'+escapeHTML(a.summary)+'</p><button class="read" data-article="'+escapeHTML(a.id)+'">Lire l’article ↗</button></div></article>').join("")||'<div class="empty">Les contenus de cet univers arrivent bientôt.</div>';
  }
@@ -70,7 +70,7 @@ if(page==="profile"){
  $("#profileDisplayName").value=profile.display_name||"";
  $("#profileUsername").value=profile.username;
  const preview=$("#profilePhotoPreview");
- function setPhoto(url){preview.textContent=url?"":initials(displayName);preview.style.backgroundImage=url?'url("'+url+'")':"";preview.classList.toggle("has-image",!!url);}
+ function setPhoto(url){preview.textContent="";preview.style.backgroundImage=url?'url("'+url+'")':"";preview.classList.toggle("has-image",!!url);}
  setPhoto(profile.avatar_url);
  $("#profilePhoto").addEventListener("change",()=>{const f=$("#profilePhoto").files[0];if(!f)return;if(!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>2*1024*1024){$("#profileMessage").textContent="Choisis une image JPG, PNG ou WebP de 2 Mo maximum.";return;}setPhoto(URL.createObjectURL(f));});
  $("#profileForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("#profileSave");btn.disabled=true;$("#profileMessage").textContent="Enregistrement…";try{const updates={display_name:$("#profileDisplayName").value.trim()||profile.username};const file=$("#profilePhoto").files[0];if(file){const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";const path=user.id+"/profile."+ext;const {error:upErr}=await supabase.storage.from("avatars").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});if(upErr)throw upErr;updates.avatar_url=supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;}const {error}=await supabase.from("profiles").update(updates).eq("id",user.id);if(error)throw error;Object.assign(profile,updates);renderNav();setPhoto(profile.avatar_url);$("#profileMessage").textContent="Profil mis à jour."; }catch(err){$("#profileMessage").textContent=err.message||"Erreur pendant l'enregistrement.";}finally{btn.disabled=false;}});
