@@ -59,3 +59,15 @@ header{background:color-mix(in srgb,var(--bg) 92%,transparent);border-color:var(
 @media(max-width:560px){.home-hero{padding:60px 0 42px}.home-hero h1{letter-spacing:-2px}.home-art{min-height:250px}.orbit-one{top:5px}.orbit-two{bottom:8px}.orbit-three{bottom:-8px}.theme-banner{min-height:300px;padding:50px 0 35px}.profile-photo-wrap{align-items:flex-start;flex-direction:column}}
 :root[data-theme="light"] .tile,.theme-card,.profile-card,.settings-card,.home-info,.latest-item,.home-stat{box-shadow:0 10px 35px #2c1a5510}
 :root[data-theme="light"] .modalbox{background:#fff;color:#211a32}
+
+.profile-layout{display:block}.profile-layout>aside{margin-top:20px}.settings-card{max-width:none}
+.theme-card-art{background-position:right center}
+.profile-mini:not(.has-image),.profile-photo:not(.has-image){position:relative;color:transparent}
+.profile-mini:not(.has-image):before,.profile-photo:not(.has-image):before{content:"";position:absolute;width:28%;height:28%;left:36%;top:19%;border-radius:50%;background:#ffffffdc}
+.profile-mini:not(.has-image):after,.profile-photo:not(.has-image):after{content:"";position:absolute;width:58%;height:32%;left:21%;bottom:14%;border-radius:55% 55% 25% 25%;background:#ffffffdc}
+.profile-mini:not(.has-image):before{width:30%;height:30%;left:35%;top:17%}
+.profile-mini:not(.has-image):after{width:62%;height:34%;left:19%;bottom:11%}
+:root[data-theme="light"] .profile-mini:not(.has-image),:root[data-theme="light"] .profile-photo:not(.has-image){background:linear-gradient(135deg,#8a62ec,#e76ab9)}
+:root[data-theme="light"] .theme-card{background:#fff}
+:root[data-theme="light"] .profile-form input{background:#fff;color:#211a32}
+:root[data-theme="light"] .profile-form input[readonly]{background:#efedf5}
