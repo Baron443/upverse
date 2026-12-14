@@ -9,6 +9,7 @@ export default function ProfileEditor({profile,email}:{profile:Profile;email:str
  const [name,setName]=useState(profile.display_name||"");
  const [avatar,setAvatar]=useState(profile.avatar_url||"");
  const [file,setFile]=useState<File|null>(null);
+ const [photoOptions,setPhotoOptions]=useState(false);
  const [editing,setEditing]=useState(false);
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState("");
@@ -28,7 +29,7 @@ export default function ProfileEditor({profile,email}:{profile:Profile;email:str
   if(!next)return;
   if(!["image/jpeg","image/png","image/webp"].includes(next.type)){setError("Format accepté : JPG, PNG ou WebP.");return;}
   if(next.size>2*1024*1024){setError("La photo doit faire 2 Mo maximum.");return;}
-  setFile(next);setAvatar(URL.createObjectURL(next));setError("");setMessage("Nouvelle photo prête à être enregistrée.");
+  setFile(next);setAvatar(URL.createObjectURL(next));setError("");setMessage("Nouvelle photo prête à être enregistrée.");setPhotoOptions(false);
  }
 
  function changeTheme(next:"dark"|"light"){
@@ -76,12 +77,11 @@ export default function ProfileEditor({profile,email}:{profile:Profile;email:str
  return <div className="profile-layout">
   <section className="profile-card">
    <div className="profile-row">
-    <button type="button" className={"avatar-preview"+(avatar?" has-image":"")} style={avatar?{backgroundImage:'url("'+avatar+'")',color:"transparent"}:undefined} onClick={()=>galleryRef.current?.click()} aria-label="Modifier la photo de profil">{avatar?"":profile.username.slice(0,1).toUpperCase()}</button>
+    <button type="button" className={"avatar-preview"+(avatar?" has-image":"")} style={avatar?{backgroundImage:'url("'+avatar+'")',color:"transparent"}:undefined} onClick={()=>setPhotoOptions(!photoOptions)} aria-label="Choisir une autre photo">{avatar?"":profile.username.slice(0,1).toUpperCase()}</button>
     <div className="profile-identity"><strong>{name||profile.username}</strong><small>@{profile.username}</small><small>{email}</small></div>
    </div>
    <div className="avatar-actions" style={{marginTop:16}}>
-    <button type="button" className="auth-secondary" onClick={()=>cameraRef.current?.click()}>Prendre une photo</button>
-    <button type="button" className="auth-secondary" onClick={()=>galleryRef.current?.click()}>Choisir dans la galerie</button>
+    {photoOptions ? <><button type="button" className="auth-secondary" onClick={()=>cameraRef.current?.click()}>Prendre une photo</button><button type="button" className="auth-secondary" onClick={()=>galleryRef.current?.click()}>Choisir dans la galerie</button></> : <span className="auth-note">Clique sur la photo pour la modifier.</span>}
     <input ref={cameraRef} hidden type="file" accept="image/*" capture="user" onChange={e=>chooseFile(e.target.files?.[0])}/>
     <input ref={galleryRef} hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>chooseFile(e.target.files?.[0])}/>
    </div>
