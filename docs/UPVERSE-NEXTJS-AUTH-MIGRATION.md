@@ -30,13 +30,13 @@ Connexion et création de compte par code OTP. Supabase Auth doit être configur
 ### Téléphone
 OTP SMS par Supabase Auth. Un fournisseur SMS compatible (par exemple Twilio ou Vonage) et un numéro expéditeur doivent être configurés. Les coûts SMS et la délivrabilité au Congo doivent être testés avant d'activer ce canal en production.
 
-### Google, Facebook et Apple
+### Google et Facebook (Apple reporté)
 OAuth valide directement l'identité auprès du fournisseur. Les métadonnées disponibles (nom, photo, adresse e-mail) sont récupérées et utilisées pour préremplir le profil, sans écraser un profil déjà personnalisé.
 
 Limites importantes :
 - Google transmet normalement nom et photo si les scopes `openid`, `userinfo.email` et `userinfo.profile` sont configurés.
 - Facebook ne transmet que les champs autorisés par l'application Meta et le consentement.
-- Sign in with Apple via OAuth Web ne fournit généralement pas le nom complet dans l'identity token ; l'utilisateur devra alors saisir son nom affiché. Apple peut aussi utiliser une adresse privée relayée.
+- Apple n'est pas proposé dans l'interface de connexion ni d'inscription pour cette version. Son intégration est reportée à une phase ultérieure.
 - Le fournisseur OAuth vérifie déjà que la personne contrôle le compte social. Envoyer un OTP supplémentaire au même e-mail ne constitue pas un second facteur indépendant. Pour un vrai MFA après OAuth, utiliser un facteur distinct, tel qu'une application TOTP ou un numéro de téléphone vérifié. Supabase Auth prend en charge TOTP et Phone MFA ; l'e-mail n'est pas un facteur MFA natif.
 
 ### Pseudo
@@ -69,7 +69,7 @@ La clé publishable peut être publique et doit être protégée par RLS. Ne jam
 Dans Authentication :
 1. Vérifier Confirm email et le modèle e-mail OTP contenant `{{ .Token }}`.
 2. Configurer un SMTP de production pour délivrer les codes de façon fiable et avec une identité de domaine reconnue.
-3. Configurer Google, Facebook et Apple dans les fournisseurs OAuth, avec les identifiants et secrets officiels.
+3. Configurer Google et Facebook dans les fournisseurs OAuth, avec les identifiants et secrets officiels. Apple reste désactivé jusqu'à décision de réintégration.
 4. Configurer le fournisseur SMS et tester les numéros congolais au format E.164.
 5. Mettre à jour Site URL et Redirect URLs après choix du domaine final :
    - `http://localhost:3000/auth/callback`
@@ -112,8 +112,8 @@ Le domaine doit être acheté et vérifié avant de configurer l'URL de producti
 ## Points non finalisés
 
 - Le fournisseur Google doit être vérifié dans Supabase.
-- Facebook et Apple nécessitent leurs applications/identifiants propres.
-- Apple Developer Program et la configuration Sign in with Apple sont des dépendances externes.
+- Facebook nécessite sa propre application Meta et ses identifiants.
+- Apple est reporté : aucun bouton Apple n'est affiché dans l'inscription ou la reconnexion.
 - Le fournisseur SMS et SMTP doivent être configurés.
 - Les tests réels de connexion et le build CI doivent passer.
 - Les pages de contenu doivent être comparées visuellement au site actuel avant la bascule.
