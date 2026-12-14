@@ -84,7 +84,7 @@ export default function AuthForm({ initialMode, initialError }: { initialMode: M
     } finally { setBusy(false); }
   }
 
-  async function social(provider: "google" | "facebook" | "apple") {
+  async function social(provider: "google" | "facebook") {
     setBusy(true); setStatus("Redirection vers le fournisseur sécurisé…");
     try {
       const { error } = await supabase.auth.signInWithOAuth({
@@ -117,7 +117,6 @@ export default function AuthForm({ initialMode, initialError }: { initialMode: M
           <div className="auth-provider-grid">
             <button className="auth-provider" type="button" disabled={busy} onClick={() => social("google")}>Google</button>
             <button className="auth-provider" type="button" disabled={busy} onClick={() => social("facebook")}>Facebook</button>
-            <button className="auth-provider" type="button" disabled={busy} onClick={() => social("apple")}>Apple</button>
           </div>
           <div className="auth-divider">OU AVEC UN CODE DE VÉRIFICATION</div>
           <div className="auth-tabs">
@@ -145,7 +144,7 @@ export default function AuthForm({ initialMode, initialError }: { initialMode: M
         )}
         {error && <p className="auth-error" role="alert">{error}</p>}
         {message && <p className="auth-success" role="status">{message}</p>}
-        <p className="auth-note">En continuant, tu acceptes les conditions d'utilisation et la politique de confidentialité d'UPVERSE. Les connexions Google, Facebook et Apple sont vérifiées directement par leurs fournisseurs. Un pseudo unique sera demandé lors de la première connexion.</p>
+        <p className="auth-note">En continuant, tu acceptes les conditions d'utilisation et la politique de confidentialité d'UPVERSE. Les connexions Google et Facebook sont vérifiées directement par leurs fournisseurs. Un pseudo unique sera demandé lors de la première connexion.</p>
         <p className="auth-note" style={{textAlign:"center",marginTop:18}}>
           {mode === "signup" ? <>Tu as déjà un compte ? <button type="button" className="read" onClick={()=>changeMode("login")}>Se connecter</button></> : <>Tu n'as pas encore de compte ? <button type="button" className="read" onClick={()=>changeMode("signup")}>Créer un compte</button></>}
         </p>
