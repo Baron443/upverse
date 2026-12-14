@@ -22,7 +22,7 @@ export default async function SiteHeader() {
         </nav>
         {user && profile?.username ? (
           <Link className="profile-link" href="/profile" aria-label="Ouvrir mon profil">
-            <span className="profile-mini" style={profile.avatar_url ? { backgroundImage: `url("${profile.avatar_url}")` } : undefined}>
+            <span className={"profile-mini" + (profile.avatar_url ? " has-image" : "")} style={profile.avatar_url ? { backgroundImage: `url("${profile.avatar_url}")` } : undefined}>
               {profile.avatar_url ? "" : profile.username.slice(0,1).toUpperCase()}
             </span>
             <span>@{profile.username}</span>
