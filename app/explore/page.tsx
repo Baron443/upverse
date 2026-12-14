@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import SiteHeader from "@/components/site-header";
 import { createClient } from "@/lib/supabase/server";
 
@@ -7,8 +6,6 @@ export const metadata = { title: "Explorer" };
 
 export default async function ExplorePage() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/auth?mode=login");
   const { data: categories, error } = await supabase.from("categories").select("id,slug,name,description").order("name");
   return <>
     <SiteHeader/>
