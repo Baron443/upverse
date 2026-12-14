@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import SiteHeader from "@/components/site-header";
 import { createClient } from "@/lib/supabase/server";
 
@@ -11,8 +11,6 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
 export default async function TopicPage({params}:{params:Promise<{slug:string}>}) {
   const {slug}=await params;
   const supabase=await createClient();
-  const {data:{user}}=await supabase.auth.getUser();
-  if(!user)redirect("/auth?mode=login");
   const {data:category}=await supabase.from("categories").select("id,slug,name,description").eq("slug",slug).maybeSingle();
   if(!category)notFound();
   const {data:rows}=await supabase.from("contents").select("id,slug,reading_minutes,cover_image,content_translations!inner(title,summary,body,language_code,status)")
