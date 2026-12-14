@@ -120,3 +120,6 @@ header{background:color-mix(in srgb,var(--bg) 92%,transparent);border-color:var(
 .auth-fields input[type=file]{padding:6px}
 summary.read{cursor:pointer;list-style:none}
 summary.read::-webkit-details-marker{display:none}
+
+.avatar-preview{border:0;padding:0;cursor:pointer;flex-shrink:0}
+.avatar-preview:focus-visible{outline:3px solid var(--purple);outline-offset:4px}
