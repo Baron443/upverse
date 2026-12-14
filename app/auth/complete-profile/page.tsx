@@ -14,8 +14,8 @@ export default async function CompleteProfilePage() {
   if (profile?.username) redirect("/app");
 
   const metadata = user.user_metadata || {};
-  const name = metadata.full_name || metadata.name || "";
-  const avatar = metadata.picture || metadata.avatar_url || "";
+  const name = profile?.display_name || metadata.full_name || metadata.name || "";
+  const avatar = profile?.avatar_url || (typeof metadata.picture === "string" ? metadata.picture : "") || metadata.avatar_url || "";
 
   return <CompleteProfileForm initialName={typeof name === "string" ? name : ""} initialAvatar={typeof avatar === "string" ? avatar : ""} />;
 }
