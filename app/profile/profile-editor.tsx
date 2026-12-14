@@ -1,0 +1,76 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+
+type Profile={username:string;display_name:string|null;avatar_url:string|null;preferred_language:string};
+export default function ProfileEditor({profile,email}:{profile:Profile;email:string}){
+ const [name,setName]=useState(profile.display_name||"");
+ const [avatar,setAvatar]=useState(profile.avatar_url||"");
+ const [file,setFile]=useState<File|null>(null);
+ const [editing,setEditing]=useState(false);
+ const [busy,setBusy]=useState(false);
+ const [message,setMessage]=useState("");
+ const [error,setError]=useState("");
+ const cameraRef=useRef<HTMLInputElement>(null);
+ const galleryRef=useRef<HTMLInputElement>(null);
+ const supabase=createClient();
+ const router=useRouter();
+
+ function chooseFile(next:File|undefined){
+  if(!next)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(next.type)){setError("Format accepté : JPG, PNG ou WebP.");return;}
+  if(next.size>2*1024*1024){setError("La photo doit faire 2 Mo maximum.");return;}
+  setFile(next);setAvatar(URL.createObjectURL(next));setError("");setMessage("Nouvelle photo prête à être enregistrée.");
+ }
+
+ async function save(event:React.FormEvent<HTMLFormElement>){
+  event.preventDefault();setBusy(true);setError("");setMessage("Enregistrement…");
+  try{
+   const {data:{user}}=await supabase.auth.getUser();
+   if(!user)throw new Error("Session expirée.");
+   const updates:Record<string,string>={display_name:name.trim()||profile.username};
+   if(file){
+    const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+    const path=user.id+"/avatar."+ext;
+    const {error:uploadError}=await supabase.storage.from("avatars").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+    if(uploadError)throw uploadError;
+    updates.avatar_url=supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+   }
+   const {error:saveError}=await supabase.from("profiles").update(updates).eq("id",user.id);
+   if(saveError)throw saveError;
+   setFile(null);setEditing(false);setMessage("Profil mis à jour.");router.refresh();
+  }catch(e){setError(e instanceof Error?e.message:"Impossible d'enregistrer le profil.");}
+  finally{setBusy(false);}
+ }
+
+ async function logout(){
+  const {error}=await supabase.auth.signOut();
+  if(error){setError(error.message);return;}
+  router.replace("/");router.refresh();
+ }
+
+ return <div className="profile-layout">
+  <section className="profile-card">
+   <div className="profile-row">
+    <button type="button" className="avatar-preview" style={avatar?{backgroundImage:'url("'+avatar+'")',color:"transparent"}:undefined} onClick={()=>galleryRef.current?.click()} aria-label="Modifier la photo de profil">{avatar?"":profile.username.slice(0,1).toUpperCase()}</button>
+    <div className="profile-identity"><strong>{name||profile.username}</strong><small>@{profile.username}</small><small>{email}</small></div>
+   </div>
+   <div className="avatar-actions" style={{marginTop:16}}>
+    <button type="button" className="auth-secondary" onClick={()=>cameraRef.current?.click()}>Prendre une photo</button>
+    <button type="button" className="auth-secondary" onClick={()=>galleryRef.current?.click()}>Choisir dans la galerie</button>
+    <input ref={cameraRef} hidden type="file" accept="image/*" capture="user" onChange={e=>chooseFile(e.target.files?.[0])}/>
+    <input ref={galleryRef} hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>chooseFile(e.target.files?.[0])}/>
+   </div>
+   <form className="auth-fields" onSubmit={save} style={{marginTop:26}}>
+    <div><label>Nom affiché</label>{editing?<input value={name} maxLength={60} onChange={e=>setName(e.target.value)}/>:<div className="profile-value">{name||profile.username}<button type="button" className="read" onClick={()=>setEditing(true)}>Modifier</button></div>}</div>
+    <div><label>Pseudo public</label><div className="profile-value">@{profile.username}<span className="auth-note">Unique · réservé à ton compte</span></div></div>
+    <div><label>Langue préférée</label><div className="profile-value">{profile.preferred_language==="fr"?"Français":profile.preferred_language}</div></div>
+    {(editing||file)&&<button className="auth-submit" disabled={busy} type="submit">{busy?"Enregistrement…":"Enregistrer les modifications"}</button>}
+    {message&&<p className="auth-success">{message}</p>}{error&&<p className="auth-error" role="alert">{error}</p>}
+   </form>
+  </section>
+  <aside className="settings-card"><h3>Compte et sécurité</h3><p className="muted">Gère ta session et les informations de ton compte UPVERSE.</p><button className="settings-action" type="button" onClick={logout}>Se déconnecter</button></aside>
+ </div>;
+}
