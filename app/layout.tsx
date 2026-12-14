@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   },
   description: "Découvre des idées, des histoires, des cultures et des connaissances. Divertis-toi, apprends et développe ton potentiel, sans pression.",
   applicationName: "UPVERSE",
+  verification: { google: "VjD9PUWT6oHMQ9V5IpZ-4V8XmDYvDL7pYSnqs_0Oa28" },
   openGraph: {
     type: "website",
     siteName: "UPVERSE",
