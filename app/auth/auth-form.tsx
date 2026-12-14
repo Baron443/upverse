@@ -15,8 +15,8 @@ export default function AuthForm({ initialMode, initialError }: { initialMode: M
   const [code, setCode] = useState("");
   const [codeSent, setCodeSent] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState(initialError ? "La connexion n'a pas abouti. Réessaie." : "");
-  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState(initialError ? "Échec de connexion. Réessaie." : "");
   const supabase = createClient();
   const router = useRouter();
 
