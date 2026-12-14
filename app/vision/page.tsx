@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import SiteHeader from "@/components/site-header";
 import { createClient } from "@/lib/supabase/server";
 
@@ -6,8 +5,6 @@ export const metadata = { title: "Notre vision — Snipling Mentality" };
 
 export default async function VisionPage() {
   const supabase=await createClient();
-  const {data:{user}}=await supabase.auth.getUser();
-  if(!user)redirect("/auth?mode=login");
   const {data:laws}=await supabase.from("contents").select("slug,created_at,content_translations!inner(title,summary,body,language_code,status)")
     .eq("content_type","snipling_law").eq("status","published").eq("content_translations.status","published")
     .eq("content_translations.language_code","fr").order("created_at");
