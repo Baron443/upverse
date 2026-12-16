@@ -8,7 +8,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [
     { url: base + "/", changeFrequency: "weekly", priority: 1 },
     { url: base + "/explore", changeFrequency: "weekly", priority: 0.8 },
-    { url: base + "/vision", changeFrequency: "monthly", priority: 0.6 }
+    { url: base + "/vision", changeFrequency: "monthly", priority: 0.6 },
+    { url: base + "/privacy", changeFrequency: "yearly", priority: 0.3 },
+    { url: base + "/terms", changeFrequency: "yearly", priority: 0.3 },
+    { url: base + "/data-deletion", changeFrequency: "yearly", priority: 0.3 }
   ];
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
