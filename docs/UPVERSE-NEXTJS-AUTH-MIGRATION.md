@@ -18,7 +18,7 @@ Le site historique reste intact sur la branche `main) tant que la nouvelle appli
 - Routes Next.js : accueil, authentification, callback OAuth, finalisation de profil, espace membre, Explorer, thèmes, vision et profil.
 - Reprise des illustrations SVG de catégories dans `public/assets/themes`.
 - Styles UPVERSE transférés dans `app/globals.css`.
-- Sitemap dynamique et robots.txt.
+- Sitemap dynamique, robots.txt et pages légales publiques (confidentialité, conditions, suppression des données).
 - Configuration Netlify pour le déploiement Next.js.
 - CI de compilation sur Pull Request.
 
@@ -112,6 +112,7 @@ Le domaine doit être acheté et vérifié avant de configurer l'URL de producti
 ## Points non finalisés
 
 - Le fournisseur Google doit être vérifié dans Supabase.
+- Les pages publiques `/privacy`, `/terms` et `/data-deletion` sont intégrées à la migration.
 - Facebook nécessite sa propre application Meta et ses identifiants.
 - Apple est reporté : aucun bouton Apple n'est affiché dans l'inscription ou la reconnexion.
 - Le fournisseur SMS et SMTP doivent être configurés.
