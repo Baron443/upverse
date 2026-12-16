@@ -1,6 +1,7 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
-export default function LegalLayout({ title, children }: { title: string; children: React.ReactNode }) {
+export default function LegalLayout({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className="wrap legal-page">
       <Link className="brand" href="/">UP<span>VERSE</span></Link>
