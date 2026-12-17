@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 type Category = { slug: string; name: string };
 type Stats = {
@@ -70,7 +70,7 @@ export default function DashboardExperience({ initialMode, initialBlur, initialI
     Math.min(100, stats.communityPosts * 20)
   ], [stats]);
 
-  async function save(payload: Record<string, unknown>) {
+  const save = useCallback(async (payload: Record<string, unknown>) => {
     setSaved("Enregistrement…");
     const response = await fetch("/api/member/preferences", {
       method: "POST",
@@ -78,12 +78,12 @@ export default function DashboardExperience({ initialMode, initialBlur, initialI
       body: JSON.stringify(payload)
     });
     setSaved(response.ok ? "Enregistré" : "Échec de l’enregistrement");
-  }
+  }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => { void save({ background_blur: blur }); }, 350);
     return () => window.clearTimeout(timer);
-  }, [blur]);
+  }, [blur, save]);
 
   const toggleInterest = (slug: string) => {
     const next = interests.includes(slug) ? interests.filter(item => item !== slug) : [...interests, slug];
