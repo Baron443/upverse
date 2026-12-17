@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-export default function CompleteProfileForm({ initialName, initialAvatar }: { initialName: string; initialAvatar: string }) {
+export default function CompleteProfileForm({ initialName, initialAvatar, nextPath }: { initialName: string; initialAvatar: string; nextPath: string }) {
   const [name, setName] = useState(initialName);
   const [username, setUsername] = useState("");
   const [avatar, setAvatar] = useState(initialAvatar);
@@ -69,7 +69,7 @@ export default function CompleteProfileForm({ initialName, initialAvatar }: { in
         throw updateError;
       }
 
-      router.replace("/app");
+      router.replace(nextPath);
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Impossible d'enregistrer ton profil.");
