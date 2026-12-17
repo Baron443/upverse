@@ -7,6 +7,7 @@ type Props = { id: string; slug: string; categorySlug: string; categoryName: str
 
 export default function PersonalizedFeedCard(props: Props) {
   const [hidden, setHidden] = useState(false);
+  const [saved, setSaved] = useState(false);
   async function event(eventType: "open" | "dismiss") {
     void fetch("/api/member/content-event", {
       method: "POST",
@@ -14,10 +15,18 @@ export default function PersonalizedFeedCard(props: Props) {
       body: JSON.stringify({ content_id: props.id, category_slug: props.categorySlug, event_type: eventType })
     }).catch(() => {});
   }
+  async function saveContent() {
+    const response = await fetch("/api/member/content-event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content_id: props.id, category_slug: props.categorySlug, event_type: "save" })
+    });
+    if (response.ok) setSaved(true);
+  }
   if (hidden) return null;
   return (
     <article className="feed-card glass-surface">
-      <div className="feed-card-top"><span className="eyebrow">{props.categoryName}</span><button className="feed-dismiss" onClick={() => { setHidden(true); void event("dismiss"); }}>Masquer</button></div>
+      <div className="feed-card-top"><span className="eyebrow">{props.categoryName}</span><div className="feed-card-actions"><button className="feed-save" onClick={() => void saveContent()}>{saved ? "Enregistré ✓" : "Enregistrer"}</button><button className="feed-dismiss" onClick={() => { setHidden(true); void event("dismiss"); }}>Masquer</button></div></div>
       <h3><Link href={"/topic/" + props.categorySlug} onClick={() => void event("open")}>{props.title}</Link></h3>
       <p>{props.summary}</p>
       <div className="feed-card-bottom"><span>{props.readingMinutes} min de lecture</span><Link href={"/topic/" + props.categorySlug} onClick={() => void event("open")}>Découvrir ↗</Link></div>
