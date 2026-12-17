@@ -16,6 +16,6 @@ export default async function ExplorePage() {
           <div className="theme-card-body"><h3>{c.name}</h3><p>{c.description||"Un univers à découvrir."}</p><small>Explorer ↗</small></div>
         </Link>)}
       </div>{error&&<p className="muted">Les univers ne sont pas disponibles pour le moment.</p>}</section></main>
-    <footer><div className="wrap">UPVERSE — Entertain · Learn · Evolve</div></footer>
+    <footer><div className="wrap">DimensionVerse — Entertain · Learn · Evolve</div></footer>
   </>;
 }

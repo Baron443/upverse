@@ -11,5 +11,5 @@ export default async function ProfilePage() {
   if(!user)redirect("/auth?mode=login");
   const {data:profile}=await supabase.from("profiles").select("username,display_name,avatar_url,preferred_language").eq("id",user.id).maybeSingle();
   if(!profile?.username)redirect("/auth/complete-profile");
-  return <><SiteHeader/><main className="wrap section"><div className="eyebrow">ESPACE PERSONNEL</div><h1 style={{fontFamily:"Space Grotesk",fontSize:"clamp(36px,5vw,54px)",margin:"8px 0 25px"}}>Mon profil.</h1><ProfileEditor profile={profile} email={user.email||""}/></main><footer><div className="wrap">UPVERSE — <a href="/app">Retour à l'accueil</a></div></footer></>;
+  return <><SiteHeader/><main className="wrap section"><div className="eyebrow">ESPACE PERSONNEL</div><h1 style={{fontFamily:"Space Grotesk",fontSize:"clamp(36px,5vw,54px)",margin:"8px 0 25px"}}>Mon profil.</h1><ProfileEditor profile={profile} email={user.email||""}/></main><footer><div className="wrap">DimensionVerse — <a href="/app">Retour à l'accueil</a></div></footer></>;
 }
