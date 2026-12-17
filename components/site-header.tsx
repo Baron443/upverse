@@ -28,7 +28,7 @@ export default async function SiteHeader() {
             <span>@{profile.username}</span>
           </Link>
         ) : (
-          <Link className="home-primary" href="/auth?mode=signup">Rejoindre UPVERSE</Link>
+          <Link className="home-primary" href="/auth?mode=signup">Rejoindre DimensionVerse</Link>
         )}
       </div>
     </header>
