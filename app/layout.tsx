@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
 import "./globals.css";
 import SiteHeader from "@/components/site-header";
 import SiteFooter from "@/components/site-footer";
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
   title: { default: "UPVERSE — Entertain · Learn · Evolve", template: "%s | UPVERSE" },
   description: "Un univers de divertissement, de culture et d'apprentissage. Explore, apprends et évolue à ton rythme.",
   applicationName: "UPVERSE",
+  icons: { icon: "/favicon.svg" },
   openGraph: {
     type: "website",
     siteName: "UPVERSE",
@@ -22,7 +24,7 @@ export const viewport: Viewport = {
   colorScheme: "dark"
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="fr">
       <body>
