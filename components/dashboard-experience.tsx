@@ -81,6 +81,7 @@ export default function DashboardExperience({ initialMode, initialBlur, initialI
   }, []);
 
   useEffect(() => {
+    document.documentElement.style.setProperty("--glass-blur", `${blur}px`);
     const timer = window.setTimeout(() => { void save({ background_blur: blur }); }, 350);
     return () => window.clearTimeout(timer);
   }, [blur, save]);
