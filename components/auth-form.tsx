@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 type Mode = "signup" | "login";
 type Channel = "email" | "phone";
 
-export default function AuthForm({ initialMode, initialError }: { initialMode: Mode; initialError: string }) {
+export default function AuthForm({ initialMode, initialError, nextPath }: { initialMode: Mode; initialError: string; nextPath: string }) {
   const [mode, setMode] = useState<Mode>(initialMode);
   const [channel, setChannel] = useState<Channel>("email");
   const [email, setEmail] = useState("");
@@ -56,7 +56,7 @@ export default function AuthForm({ initialMode, initialError }: { initialMode: M
       if (userError || !user) throw new Error("Session non confirmée. Recommence la connexion.");
       const { data: profile, error: profileError } = await supabase.from("profiles").select("username").eq("id", user.id).maybeSingle();
       if (profileError) throw profileError;
-      router.replace(profile?.username ? "/app" : "/auth/complete-profile");
+      router.replace(profile?.username ? nextPath : "/auth/complete-profile?next=" + encodeURIComponent(nextPath));
       router.refresh();
     } catch (cause) {
       status(cause instanceof Error ? cause.message : "Code invalide ou expiré.", true);
@@ -71,7 +71,7 @@ export default function AuthForm({ initialMode, initialError }: { initialMode: M
     try {
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider,
-        options: { redirectTo: window.location.origin + "/auth/callback?next=/app" }
+        options: { redirectTo: window.location.origin + "/auth/callback?next=" + encodeURIComponent(nextPath) }
       });
       if (oauthError) throw oauthError;
     } catch (cause) {
