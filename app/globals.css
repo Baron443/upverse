@@ -334,3 +334,7 @@ footer a:hover,.legal-footer a:hover{color:var(--dv-accent)}
 @media(max-width:850px){.dashboard-stat-grid{grid-template-columns:repeat(2,1fr)}.ninja-layout,.feed-layout{grid-template-columns:1fr}.feed-sidebar{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:620px){.dashboard-heading,.member-welcome{align-items:flex-start;flex-direction:column}.dashboard-switch{width:100%}.dashboard-switch button{flex:1}.glass-control{align-items:stretch;flex-direction:column;gap:12px}.dashboard-stat-grid,.personal-feed,.feed-sidebar{grid-template-columns:1fr}.ninja-legend{grid-template-columns:repeat(2,1fr)}.dashboard-panel{padding:19px}.member-welcome .home-primary{width:100%}}
 @supports not ((backdrop-filter:blur(1px))){.glass-surface{background:var(--panel)}}
+
+.feed-card-actions{display:flex;align-items:center;gap:10px}
+.feed-save{border:1px solid var(--line);background:var(--dv-accent-soft);color:var(--dv-accent);border-radius:999px;padding:6px 10px;font-size:10px;font-weight:700;cursor:pointer}
+.feed-save:hover{border-color:var(--dv-accent)}
