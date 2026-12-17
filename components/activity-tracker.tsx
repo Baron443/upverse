@@ -29,6 +29,7 @@ export default function ActivityTracker() {
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
+      ping();
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", onVisibility);
     };
