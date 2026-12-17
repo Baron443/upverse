@@ -14,11 +14,11 @@ export default async function SiteHeader() {
   return (
     <header className="site-header">
       <div className="wrap site-nav">
-        <Link className="brand" href={user ? "/app" : "/"}>UP<span>VERSE</span></Link>
+        <Link className="brand" href={user ? "/app" : "/"}>Dimension<span>Verse</span></Link>
         <nav className="site-nav-links" aria-label="Navigation principale">
           <Link href="/app">Accueil</Link>
           <Link href="/explore">Explorer</Link>
-          <Link href="/vision">Notre vision</Link>
+          <Link href="/vision">Notre vision</Link>{user && <Link href="/dashboard">Mon évolution</Link>}
         </nav>
         {user && profile?.username ? (
           <Link className="profile-link" href="/profile" aria-label="Ouvrir mon profil">
