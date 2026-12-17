@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 150" role="img" aria-labelledby="title desc">
+<title id="title">UPVERSE</title><desc id="desc">Emblème U ascendant entouré d'une orbite violette, marque UPVERSE par Jordan Nexus.</desc>
+<defs><linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#bcb6d1"/></linearGradient><linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ed77d7"/><stop offset=".45" stop-color="#a24bff"/><stop offset="1" stop-color="#7041f4"/></linearGradient></defs>
+<g transform="translate(12 8)">
+<path d="M18 14v45c0 34 18 53 48 53 31 0 49-19 49-53V14H91v45c0 18-7 27-25 27-17 0-24-9-24-27V14z" fill="url(#silver)"/>
+<path d="M64 50 104 7l-7 32 22-8-50 54 10-34z" fill="url(#violet)"/>
+<path d="M3 90c28 24 91 26 137-8 21-15 31-35 28-50-7 25-31 44-62 53-37 11-75 8-103-1z" fill="none" stroke="url(#violet)" stroke-width="9" stroke-linecap="round"/>
+</g>
+<text x="190" y="85" font-family="Arial,Helvetica,sans-serif" font-size="62" font-weight="800" letter-spacing="-2" fill="url(#silver)">UP<tspan fill="url(#violet)">VERSE</tspan></text>
+<text x="194" y="111" font-family="Arial,Helvetica,sans-serif" font-size="10" letter-spacing="3.2" fill="#b7aecb">PRECISION IN FOCUS · POWER IN ACTION</text>
+<text x="194" y="137" font-family="Arial,Helvetica,sans-serif" font-size="9" letter-spacing="2.3" fill="#9288a7">made by Jordan Nexus</text>
+</svg>
