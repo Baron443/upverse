@@ -5,6 +5,7 @@ on:
     branches: [main]
   push:
     branches: [migration/nextjs-clean-rebuild]
+  workflow_dispatch:
 
 jobs:
   verify:
