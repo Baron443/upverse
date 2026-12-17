@@ -1,40 +1,72 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import SiteHeader from "@/components/site-header";
+import PersonalizedFeedCard from "@/components/personalized-feed-card";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Accueil" };
+export const metadata = { title: "Mon fil" };
 
 export default async function MemberHomePage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/auth?mode=login");
-  const { data: profile } = await supabase.from("profiles").select("username,display_name").eq("id",user.id).maybeSingle();
+  const { data: profile } = await supabase.from("profiles").select("username,display_name").eq("id", user.id).maybeSingle();
   if (!profile?.username) redirect("/auth/complete-profile");
 
-  const { count: contentCount } = await supabase.from("contents").select("id",{count:"exact",head:true}).eq("status","published");
-  const { count: categoryCount } = await supabase.from("categories").select("id",{count:"exact",head:true});
-  const { data: latest } = await supabase.from("contents")
-    .select("id,slug,reading_minutes,categories(name,slug),content_translations!inner(title,summary,language_code,status)")
-    .eq("content_type","article").eq("status","published")
-    .eq("content_translations.status","published").eq("content_translations.language_code","fr")
-    .order("published_at",{ascending:false}).limit(3);
+  const since = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString();
+  const [preferenceResult, activityResult, dismissedResult, contentCountResult, categoryCountResult, feedResult] = await Promise.all([
+    supabase.from("member_preferences").select("interest_slugs").eq("user_id", user.id).maybeSingle(),
+    supabase.from("member_activity_sessions").select("category_slug,seconds_spent").eq("user_id", user.id).gte("started_at", since),
+    supabase.from("member_content_events").select("content_id").eq("user_id", user.id).eq("event_type", "dismiss"),
+    supabase.from("contents").select("id", { count: "exact", head: true }).eq("status", "published"),
+    supabase.from("categories").select("id", { count: "exact", head: true }),
+    supabase.from("contents")
+      .select("id,slug,reading_minutes,published_at,categories(name,slug),content_translations!inner(title,summary,language_code,status)")
+      .eq("content_type", "article").eq("status", "published")
+      .eq("content_translations.status", "published").eq("content_translations.language_code", "fr")
+      .order("published_at", { ascending: false }).limit(24)
+  ]);
+
+  const interests = preferenceResult.data?.interest_slugs ?? [];
+  const dismissed = new Set((dismissedResult.data || []).map(item => item.content_id));
+  const activityByCategory = new Map<string, number>();
+  for (const item of activityResult.data || []) {
+    if (item.category_slug) activityByCategory.set(item.category_slug, (activityByCategory.get(item.category_slug) || 0) + item.seconds_spent);
+  }
+
+  const feed = (feedResult.data || [])
+    .filter((item: any) => !dismissed.has(item.id))
+    .map((item: any) => {
+      const translation = Array.isArray(item.content_translations) ? item.content_translations[0] : item.content_translations;
+      const category = Array.isArray(item.categories) ? item.categories[0] : item.categories;
+      const slug = category?.slug || "decouvertes";
+      const preferenceBoost = interests.includes(slug) ? 1000 : 0;
+      const activityBoost = Math.min(300, Math.round((activityByCategory.get(slug) || 0) / 60));
+      const freshness = item.published_at ? new Date(item.published_at).getTime() / 1e12 : 0;
+      return { id: item.id, slug: item.slug, categorySlug: slug, categoryName: category?.name || "Découvertes", title: translation?.title || "Découverte", summary: translation?.summary || "", readingMinutes: item.reading_minutes || 1, score: preferenceBoost + activityBoost + freshness };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 12);
 
   return <>
-    <SiteHeader/>
-    <main>
-      <section className="home-hero"><div className="wrap home-grid">
-        <div><div className="eyebrow">ENTERTAIN · LEARN · EVOLVE</div>
-          <h1>Bienvenue dans<br/>ton <span>DimensionVerse.</span></h1>
-          <p>Un hub de divertissement et de découverte où les passions deviennent des portes d'entrée vers la connaissance. Explore la culture, les idées et les innovations. Apprends sans pression. Évolue à ton rythme.</p>
-          <div className="home-actions"><Link className="home-primary" href="/explore">Explorer les univers ↗</Link><Link className="home-secondary" href="/vision">Notre vision</Link></div>
-          <div className="home-stat-grid"><div className="home-stat"><strong>{categoryCount ?? 0} univers</strong><span>Des mondes à parcourir</span></div><div className="home-stat"><strong>{contentCount ?? 0} contenus</strong><span>Des idées à découvrir</span></div></div>
+    <SiteHeader />
+    <main className="wrap member-feed-page">
+      <section className="member-welcome">
+        <div><div className="eyebrow">TON ESPACE, TON RYTHME</div><h1>Bonjour{profile.display_name ? ", " + profile.display_name : ""}.</h1><p>Un fil qui évolue avec tes centres d’intérêt, tes découvertes et tes choix.</p></div>
+        <Link className="home-primary" href="/dashboard">Voir mon évolution ↗</Link>
+      </section>
+      <section className="feed-layout">
+        <div className="feed-main"><div className="dashboard-panel-heading"><div><div className="eyebrow">POUR TOI</div><h2>Ton fil d’actualité</h2><p>Les univers choisis et tes habitudes influencent les contenus proposés.</p></div></div>
+          <div className="personal-feed">
+            {feed.map(item => <PersonalizedFeedCard key={item.id} {...item} />)}
+          </div>
+          {feed.length === 0 && <div className="dashboard-empty">Aucun contenu à afficher pour le moment. Choisis tes centres d’intérêt dans ton tableau de bord.</div>}
         </div>
-        <div className="home-art" aria-hidden="true"><div className="home-orb"/><div className="orbit-tag orbit-one">CURIOSITÉ<br/><b>Explore le monde.</b></div><div className="orbit-tag orbit-two">CRÉATIVITÉ<br/><b>Ose imaginer.</b></div><div className="orbit-tag orbit-three">PROGRESSION<br/><b>Continue d'évoluer.</b></div></div>
-      </div></section>
-      <section className="wrap home-section"><div className="eyebrow">À LA UNE</div><h2>Quelques pistes pour commencer.</h2><div className="latest-grid">
-        {(latest||[]).map((item:any)=>{const t=Array.isArray(item.content_translations)?item.content_translations[0]:item.content_translations;const c=Array.isArray(item.categories)?item.categories[0]:item.categories;return <Link className="latest-item" key={item.id} href={"/topic/"+(c?.slug||"decouvertes")}><span className="eyebrow">{c?.name||"Découvertes"}</span><strong>{t?.title||"Découverte"}</strong><small>{t?.summary||""}</small></Link>;})}
-      </div><p><Link className="read" href="/explore">Tous les univers dans Explorer ↗</Link></p></section>
+        <aside className="feed-sidebar">
+          <div className="feed-side-card glass-surface"><div className="eyebrow">TON PROFIL</div><h3>@{profile.username}</h3><p>Ton fil est construit progressivement à partir de tes préférences et de tes interactions.</p><Link href="/dashboard">Personnaliser mon fil ↗</Link></div>
+          <div className="feed-side-card glass-surface"><div className="eyebrow">DIMENSIONVERSE</div><strong>{categoryCountResult.count ?? 0} univers</strong><span>{contentCountResult.count ?? 0} contenus publiés</span><Link href="/explore">Explorer tous les univers ↗</Link></div>
+        </aside>
+      </section>
     </main>
     <footer><div className="wrap">DimensionVerse — Entertain · Learn · Evolve</div></footer>
   </>;
