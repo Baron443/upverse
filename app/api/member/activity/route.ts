@@ -11,6 +11,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid_payload" }, { status: 400 });
   }
 
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.sessionKey)) {
+    return NextResponse.json({ error: "invalid_session_key" }, { status: 400 });
+  }
+
   const sessionKey = body.sessionKey;
   const routePath = body.routePath.slice(0, 500);
   const categorySlug = typeof body.categorySlug === "string" ? body.categorySlug.slice(0, 100) : null;
