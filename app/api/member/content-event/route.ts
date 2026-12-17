@@ -19,5 +19,12 @@ export async function POST(request: Request) {
     event_type: body.event_type
   });
   if (error) return NextResponse.json({ error: "event_write_failed" }, { status: 500 });
+  if (body.event_type === "save") {
+    const { error: favoriteError } = await supabase.from("favorites").upsert(
+      { user_id: user.id, content_id: body.content_id },
+      { onConflict: "user_id,content_id", ignoreDuplicates: true }
+    );
+    if (favoriteError) return NextResponse.json({ error: "favorite_write_failed" }, { status: 500 });
+  }
   return NextResponse.json({ ok: true });
 }
