@@ -52,5 +52,10 @@ export async function GET(request: Request) {
     if (updateError) return NextResponse.redirect(new URL("/auth?error=profile", url.origin));
   }
 
-  return NextResponse.redirect(profile?.username ? safeNext(url.searchParams.get("next"), url.origin) : new URL("/auth/complete-profile", url.origin));
+  const destination = safeNext(url.searchParams.get("next"), url.origin);
+  if (profile?.username) return NextResponse.redirect(destination);
+
+  const completionUrl = new URL("/auth/complete-profile", url.origin);
+  completionUrl.searchParams.set("next", destination.pathname + destination.search + destination.hash);
+  return NextResponse.redirect(completionUrl);
 }
