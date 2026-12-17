@@ -5,16 +5,16 @@ import LegalFooter from "@/components/legal-footer";
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: {
-    default: "UPVERSE — Entertain · Learn · Evolve",
-    template: "%s — UPVERSE"
+    default: "DimensionVerse — Entertain · Learn · Evolve",
+    template: "%s — DimensionVerse"
   },
   description: "Découvre des idées, des histoires, des cultures et des connaissances. Divertis-toi, apprends et développe ton potentiel, sans pression.",
-  applicationName: "UPVERSE",
+  applicationName: "DimensionVerse",
   verification: { google: "VjD9PUWT6oHMQ9V5IpZ-4V8XmDYvDL7pYSnqs_0Oa28" },
   openGraph: {
     type: "website",
-    siteName: "UPVERSE",
-    title: "UPVERSE — Entertain · Learn · Evolve",
+    siteName: "DimensionVerse",
+    title: "DimensionVerse — Entertain · Learn · Evolve",
     description: "Un univers de découverte, de divertissement et d'apprentissage."
   },
   robots: { index: true, follow: true }
