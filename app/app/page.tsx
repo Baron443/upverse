@@ -14,10 +14,12 @@ export default async function MemberHomePage() {
   if (!profile?.username) redirect("/auth/complete-profile");
 
   const since = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString();
-  const [preferenceResult, activityResult, dismissedResult, contentCountResult, categoryCountResult, feedResult] = await Promise.all([
+  const [preferenceResult, activityResult, dismissedResult, eventResult, favoritesResult, contentCountResult, categoryCountResult, feedResult] = await Promise.all([
     supabase.from("member_preferences").select("interest_slugs").eq("user_id", user.id).maybeSingle(),
     supabase.from("member_activity_sessions").select("category_slug,seconds_spent").eq("user_id", user.id).gte("started_at", since),
     supabase.from("member_content_events").select("content_id").eq("user_id", user.id).eq("event_type", "dismiss"),
+    supabase.from("member_content_events").select("category_slug,event_type").eq("user_id", user.id).gte("created_at", since),
+    supabase.from("favorites").select("contents(categories(slug))").eq("user_id", user.id),
     supabase.from("contents").select("id", { count: "exact", head: true }).eq("status", "published"),
     supabase.from("categories").select("id", { count: "exact", head: true }),
     supabase.from("contents")
@@ -30,6 +32,17 @@ export default async function MemberHomePage() {
   const interests = preferenceResult.data?.interest_slugs ?? [];
   const dismissed = new Set((dismissedResult.data || []).map(item => item.content_id));
   const activityByCategory = new Map<string, number>();
+  const eventWeights = new Map<string, number>();
+  for (const event of eventResult.data || []) {
+    if (!event.category_slug) continue;
+    const weight = event.event_type === "open" ? 35 : event.event_type === "save" ? 90 : event.event_type === "share" ? 70 : event.event_type === "complete" ? 80 : 0;
+    eventWeights.set(event.category_slug, (eventWeights.get(event.category_slug) || 0) + weight);
+  }
+  const favoriteCategories = new Set((favoritesResult.data || []).map((favorite: any) => {
+    const content = Array.isArray(favorite.contents) ? favorite.contents[0] : favorite.contents;
+    const category = Array.isArray(content?.categories) ? content.categories[0] : content?.categories;
+    return category?.slug;
+  }).filter(Boolean));
   for (const item of activityResult.data || []) {
     if (item.category_slug) activityByCategory.set(item.category_slug, (activityByCategory.get(item.category_slug) || 0) + item.seconds_spent);
   }
@@ -42,8 +55,10 @@ export default async function MemberHomePage() {
       const slug = category?.slug || "decouvertes";
       const preferenceBoost = interests.includes(slug) ? 1000 : 0;
       const activityBoost = Math.min(300, Math.round((activityByCategory.get(slug) || 0) / 60));
+      const interactionBoost = Math.min(350, eventWeights.get(slug) || 0);
+      const favoriteBoost = favoriteCategories.has(slug) ? 220 : 0;
       const freshness = item.published_at ? new Date(item.published_at).getTime() / 1e12 : 0;
-      return { id: item.id, slug: item.slug, categorySlug: slug, categoryName: category?.name || "Découvertes", title: translation?.title || "Découverte", summary: translation?.summary || "", readingMinutes: item.reading_minutes || 1, score: preferenceBoost + activityBoost + freshness };
+      return { id: item.id, slug: item.slug, categorySlug: slug, categoryName: category?.name || "Découvertes", title: translation?.title || "Découverte", summary: translation?.summary || "", readingMinutes: item.reading_minutes || 1, score: preferenceBoost + activityBoost + interactionBoost + favoriteBoost + freshness };
     })
     .sort((a, b) => b.score - a.score)
     .slice(0, 12);
