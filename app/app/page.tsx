@@ -25,7 +25,7 @@ export default async function MemberHomePage() {
     <main>
       <section className="home-hero"><div className="wrap home-grid">
         <div><div className="eyebrow">ENTERTAIN · LEARN · EVOLVE</div>
-          <h1>Bienvenue dans<br/>ton <span>UPVERSE.</span></h1>
+          <h1>Bienvenue dans<br/>ton <span>DimensionVerse.</span></h1>
           <p>Un hub de divertissement et de découverte où les passions deviennent des portes d'entrée vers la connaissance. Explore la culture, les idées et les innovations. Apprends sans pression. Évolue à ton rythme.</p>
           <div className="home-actions"><Link className="home-primary" href="/explore">Explorer les univers ↗</Link><Link className="home-secondary" href="/vision">Notre vision</Link></div>
           <div className="home-stat-grid"><div className="home-stat"><strong>{categoryCount ?? 0} univers</strong><span>Des mondes à parcourir</span></div><div className="home-stat"><strong>{contentCount ?? 0} contenus</strong><span>Des idées à découvrir</span></div></div>
@@ -36,6 +36,6 @@ export default async function MemberHomePage() {
         {(latest||[]).map((item:any)=>{const t=Array.isArray(item.content_translations)?item.content_translations[0]:item.content_translations;const c=Array.isArray(item.categories)?item.categories[0]:item.categories;return <Link className="latest-item" key={item.id} href={"/topic/"+(c?.slug||"decouvertes")}><span className="eyebrow">{c?.name||"Découvertes"}</span><strong>{t?.title||"Découverte"}</strong><small>{t?.summary||""}</small></Link>;})}
       </div><p><Link className="read" href="/explore">Tous les univers dans Explorer ↗</Link></p></section>
     </main>
-    <footer><div className="wrap">UPVERSE — Entertain · Learn · Evolve</div></footer>
+    <footer><div className="wrap">DimensionVerse — Entertain · Learn · Evolve</div></footer>
   </>;
 }
