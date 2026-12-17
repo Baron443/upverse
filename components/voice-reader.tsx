@@ -4,18 +4,15 @@ import { useEffect, useState } from "react";
 
 export default function VoiceReader({ text }: { text: string }) {
   const [speaking, setSpeaking] = useState(false);
-  const [supported, setSupported] = useState(false);
 
-  useEffect(() => {
-    setSupported(typeof window !== "undefined" && "speechSynthesis" in window);
-    return () => {
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    };
+  useEffect(() => () => {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   }, []);
 
-  if (!supported || !text.trim()) return null;
+  if (!text.trim()) return null;
 
   function toggle() {
+    if (!("speechSynthesis" in window)) return;
     if (speaking) {
       window.speechSynthesis.cancel();
       setSpeaking(false);
