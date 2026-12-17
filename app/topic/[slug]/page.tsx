@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import VoiceReader from "@/components/voice-reader";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -40,7 +41,7 @@ export default async function TopicPage({ params }: Props) {
             <h3>{translation.title}</h3>
             <p>{translation.summary || "Un contenu à découvrir dans UPVERSE."}</p>
             <p className="auth-note">{item.reading_minutes ? item.reading_minutes + " min de lecture" : "Découverte"} · Lecture complète après connexion</p>
-            <Link className="read" href="/auth?mode=signup">Créer un compte pour continuer ↗</Link>
+            <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 12 }}><VoiceReader text={translation.title + ". " + (translation.summary || "")} /><Link className="read" href="/auth?mode=signup">Créer un compte pour continuer ↗</Link></div>
           </article>;
         })}
       </div>
