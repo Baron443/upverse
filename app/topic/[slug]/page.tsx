@@ -41,7 +41,7 @@ export default async function TopicPage({ params }: Props) {
             <h3>{translation.title}</h3>
             <p>{translation.summary || "Un contenu à découvrir dans UPVERSE."}</p>
             <p className="auth-note">{item.reading_minutes ? item.reading_minutes + " min de lecture" : "Découverte"} · Lecture complète après connexion</p>
-            <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 12 }}><VoiceReader text={translation.title + ". " + (translation.summary || "")} /><Link className="read" href="/auth?mode=signup">Créer un compte pour continuer ↗</Link></div>
+            <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 12 }}><VoiceReader text={translation.title + ". " + (translation.summary || "")} /><Link className="read" href={"/read/" + item.slug}>Lire ce contenu ↗</Link></div>
           </article>;
         })}
       </div>
