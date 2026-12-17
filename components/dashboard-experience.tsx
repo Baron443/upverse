@@ -96,7 +96,7 @@ export default function DashboardExperience({ initialMode, initialBlur, initialI
   const remainingMinutes = stats.totalMinutes % 60;
 
   return (
-    <main className="wrap dashboard-page" style={{ ["--glass-blur" as string]: `${blur}px` }}>
+    <main className="wrap dashboard-page">
       <section className="dashboard-heading">
         <div><div className="eyebrow">TON ESPACE PERSONNEL</div><h1>Ton évolution, en perspective.</h1><p>Observe ton activité, tes habitudes et les univers qui retiennent ton attention.</p></div>
         <div className="dashboard-switch" role="group" aria-label="Modèle du tableau de bord">
