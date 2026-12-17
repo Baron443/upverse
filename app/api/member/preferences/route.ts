@@ -1,6 +1,15 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
+export async function GET() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const { data, error } = await supabase.from("member_preferences").select("background_blur,theme_mode,dashboard_view").eq("user_id", user.id).maybeSingle();
+  if (error) return NextResponse.json({ error: "preference_read_failed" }, { status: 500 });
+  return NextResponse.json({ background_blur: data?.background_blur ?? 18, theme_mode: data?.theme_mode ?? "system", dashboard_view: data?.dashboard_view ?? "classic" });
+}
+
 export async function POST(request: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
