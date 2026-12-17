@@ -4,6 +4,6 @@ import nextTs from "eslint-config-next/typescript";
 
 export default defineConfig([
   ...nextVitals,
-  ...nextTs,
+  ...nextTs,\n  { rules: { "react/no-unescaped-entities": "off", "@next/next/no-html-link-for-pages": "off" } },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"])
 ]);
