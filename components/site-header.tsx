@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function SiteHeader() {
@@ -15,7 +16,7 @@ export default async function SiteHeader() {
     <header className="site-header">
       <div className="container nav-row">
         <Link className="brand" href="/" aria-label="UPVERSE, accueil">
-          <span className="brand-mark">U</span><span>UP<span className="brand-accent">VERSE</span></span>
+          <Image src="/brand/upverse-logo.svg" alt="UPVERSE — Entertain, Learn, Evolve" width={190} height={56} priority />
         </Link>
         <nav className="main-nav" aria-label="Navigation principale">
           <Link href="/explore">Explorer</Link>
