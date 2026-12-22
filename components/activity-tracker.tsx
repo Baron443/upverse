@@ -11,7 +11,7 @@ export default function ActivityTracker() {
     if (!pathname || pathname.startsWith("/auth") || pathname.startsWith("/api")) return;
 
     let cancelled = false;
-    let interval: ReturnType<typeof window.setInterval> | undefined;
+    let interval: number | undefined;
     let visibilityHandler: (() => void) | undefined;
     let pageHideHandler: (() => void) | undefined;
     let flush: (() => void) | undefined;
