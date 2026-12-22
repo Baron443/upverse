@@ -7,16 +7,16 @@ import GlassPreferenceLoader from "@/components/glass-preference-loader";
 export const metadata: Metadata = {
   ...(process.env.NEXT_PUBLIC_SITE_URL ? { metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL) } : {}),
   title: {
-    default: "OmniVerse — Entertain · Learn · Evolve",
-    template: "%s — OmniVerse"
+    default: "UlimVerse — Entertain · Learn · Evolve",
+    template: "%s — UlimVerse"
   },
   description: "Découvre des idées, des histoires, des cultures et des connaissances. Divertis-toi, apprends et développe ton potentiel, sans pression.",
-  applicationName: "OmniVerse",
+  applicationName: "UlimVerse",
   verification: { google: "VjD9PUWT6oHMQ9V5IpZ-4V8XmDYvDL7pYSnqs_0Oa28" },
   openGraph: {
     type: "website",
-    siteName: "OmniVerse",
-    title: "OmniVerse — Entertain · Learn · Evolve",
+    siteName: "UlimVerse",
+    title: "UlimVerse — Entertain · Learn · Evolve",
     description: "Un univers de découverte, de divertissement et d'apprentissage."
   },
   robots: { index: true, follow: true }
