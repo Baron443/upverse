@@ -23,6 +23,8 @@ jobs:
         run: npm run typecheck
       - name: ESLint
         run: npm run lint
+      - name: Static JavaScript syntax
+        run: node --check member.js && node --check auth.js && node --check supabase.js
       - name: Production build
         run: npm run build
         env:
