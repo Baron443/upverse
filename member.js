@@ -43,7 +43,7 @@ function flushActivity(){
  void supabase.from("member_activity_sessions").upsert(session,{onConflict:"user_id,session_key"}).then(({error})=>{if(error)console.warn("UlimVerse activity tracking:",error.message);});
 }
 const activityTimer=window.setInterval(flushActivity,30000);
-document.addEventListener("visibilitychange",()=>{flushActivity();});
+document.addEventListener("visibilitychange",()=>{lastActivityTick=Date.now();flushActivity();});
 window.addEventListener("pagehide",()=>{flushActivity();window.clearInterval(activityTimer);});
 function recordContentEvent(contentId,categorySlug,eventType){
  if(!contentId||!["impression","open","save","dismiss","share","complete"].includes(eventType))return;
