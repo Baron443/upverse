@@ -13,7 +13,9 @@ export default async function MemberHomePage() {
   const { data: profile } = await supabase.from("profiles").select("username,display_name").eq("id", user.id).maybeSingle();
   if (!profile?.username) redirect("/auth/complete-profile");
 
-  const since = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString();
+  const sinceDate = new Date();
+  sinceDate.setUTCDate(sinceDate.getUTCDate() - 60);
+  const since = sinceDate.toISOString();
   const [preferenceResult, activityResult, dismissedResult, eventResult, favoritesResult, contentCountResult, categoryCountResult, feedResult] = await Promise.all([
     supabase.from("member_preferences").select("interest_slugs").eq("user_id", user.id).maybeSingle(),
     supabase.from("member_activity_sessions").select("category_slug,seconds_spent").eq("user_id", user.id).gte("started_at", since),
@@ -83,6 +85,6 @@ export default async function MemberHomePage() {
         </aside>
       </section>
     </main>
-    <footer><div className="wrap">DimensionVerse — Entertain · Learn · Evolve</div></footer>
+    <footer><div className="wrap">OmniVerse — Entertain · Learn · Evolve</div></footer>
   </>;
 }
