@@ -1,4 +1,4 @@
-name: OmniVerse CI
+name: UlimVerse CI
 
 on:
   pull_request:
@@ -23,6 +23,12 @@ jobs:
         run: npm run typecheck
       - name: ESLint
         run: npm run lint
+      - name: Static JavaScript syntax
+        run: node --check member.js && node --check auth.js && node --check supabase.js
+      - name: Static site brand and dashboard checks
+        run: |
+          ! grep -E 'UPVERSE|Upverse|upverse|OmniVerse|DimensionVerse' index.html app.html explore.html topic.html vision.html profile.html privacy-policy.html terms.html data-deletion.html member.js member.css auth.js supabase.js
+          node -e 'const fs=require("node:fs");const html=fs.readFileSync("dashboard.html","utf8");for(const id of ["dashboardClassic","dashboardNinja","glassBlur","categoryTime","interestChoices","ninjaRadar"])if(!html.includes(`id="${id}"`))throw new Error(`dashboard missing ${id}`);'
       - name: Production build
         run: npm run build
         env:

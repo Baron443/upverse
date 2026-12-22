@@ -88,10 +88,10 @@ export default async function MemberHomePage() {
         </div>
         <aside className="feed-sidebar">
           <div className="feed-side-card glass-surface"><div className="eyebrow">TON PROFIL</div><h3>@{profile.username}</h3><p>Ton fil est construit progressivement à partir de tes préférences et de tes interactions.</p><Link href="/dashboard">Personnaliser mon fil ↗</Link></div>
-          <div className="feed-side-card glass-surface"><div className="eyebrow">DIMENSIONVERSE</div><strong>{categoryCountResult.count ?? 0} univers</strong><span>{contentCountResult.count ?? 0} contenus publiés</span><Link href="/explore">Explorer tous les univers ↗</Link></div>
+          <div className="feed-side-card glass-surface"><div className="eyebrow">ULIMVERSE</div><strong>{categoryCountResult.count ?? 0} univers</strong><span>{contentCountResult.count ?? 0} contenus publiés</span><Link href="/explore">Explorer tous les univers ↗</Link></div>
         </aside>
       </section>
     </main>
-    <footer><div className="wrap">OmniVerse — Entertain · Learn · Evolve</div></footer>
+    <footer><div className="wrap">UlimVerse — Entertain · Learn · Evolve</div></footer>
   </>;
 }

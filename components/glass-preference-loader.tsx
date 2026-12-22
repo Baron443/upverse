@@ -10,7 +10,7 @@ type MemberPreferences = {
 function applyTheme(theme: string | null) {
   if (theme === "light" || theme === "dark") {
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem("omniverse-theme", theme);
+    localStorage.setItem("ulimverse-theme", theme);
   } else {
     delete document.documentElement.dataset.theme;
   }
@@ -19,7 +19,7 @@ function applyTheme(theme: string | null) {
 export default function GlassPreferenceLoader() {
   useEffect(() => {
     let active = true;
-    const localTheme = localStorage.getItem("omniverse-theme") || localStorage.getItem("upverse-theme");
+    const localTheme = localStorage.getItem("ulimverse-theme") || localStorage.getItem("ulimverse-theme");
     applyTheme(localTheme);
 
     fetch("/api/member/preferences", { cache: "no-store" })

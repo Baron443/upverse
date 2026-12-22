@@ -14,7 +14,7 @@ export default async function SiteHeader() {
   return (
     <header className="site-header">
       <div className="wrap site-nav">
-        <Link className="brand" href={user ? "/app" : "/"}>Dimension<span>Verse</span></Link>
+        <Link className="brand" href={user ? "/app" : "/"}>Uli<span>mVerse</span></Link>
         <nav className="site-nav-links" aria-label="Navigation principale">
           <Link href="/app">Accueil</Link>
           <Link href="/explore">Explorer</Link>
@@ -28,7 +28,7 @@ export default async function SiteHeader() {
             <span>@{profile.username}</span>
           </Link>
         ) : (
-          <Link className="home-primary" href="/auth?mode=signup">Rejoindre OmniVerse</Link>
+          <Link className="home-primary" href="/auth?mode=signup">Rejoindre UlimVerse</Link>
         )}
       </div>
     </header>

@@ -18,18 +18,42 @@ function renderNav(){
 }
 renderNav();
 supabase.auth.onAuthStateChange((_event,s)=>{if(!s)window.location.replace("./");});
-const storedTheme=localStorage.getItem("omniverse-theme")||localStorage.getItem("upverse-theme")||"dark";
+const storedTheme=localStorage.getItem("ulimverse-theme")||"dark";
 document.documentElement.dataset.theme=storedTheme;
-function setTheme(mode){document.documentElement.dataset.theme=mode;localStorage.setItem("omniverse-theme",mode);document.querySelectorAll("[data-theme-choice]").forEach(b=>b.classList.toggle("active",b.dataset.themeChoice===mode));}
+function setTheme(mode,persist=false){document.documentElement.dataset.theme=mode;localStorage.setItem("ulimverse-theme",mode);document.querySelectorAll("[data-theme-choice]").forEach(b=>b.classList.toggle("active",b.dataset.themeChoice===mode));if(persist)void supabase.from("member_preferences").upsert({user_id:user.id,theme_mode:mode}).then(({error})=>{if(error)console.warn("UlimVerse appearance:",error.message);});}
 const themeButtons=document.querySelectorAll("[data-theme-choice]");
-themeButtons.forEach(b=>b.addEventListener("click",()=>setTheme(b.dataset.themeChoice)));
+themeButtons.forEach(b=>b.addEventListener("click",()=>setTheme(b.dataset.themeChoice,true)));
 setTheme(storedTheme);
+const {data:appearancePrefs}=await supabase.from("member_preferences").select("theme_mode,background_blur").eq("user_id",user.id).maybeSingle();
+if(appearancePrefs?.theme_mode==="light"||appearancePrefs?.theme_mode==="dark")setTheme(appearancePrefs.theme_mode);
+if(Number.isInteger(appearancePrefs?.background_blur)){const savedBlur=Math.max(0,Math.min(32,appearancePrefs.background_blur));document.documentElement.style.setProperty("--glass-blur",savedBlur+"px");localStorage.setItem("ulimverse-glass-blur",String(savedBlur));}
+const localBlur=Number(localStorage.getItem("ulimverse-glass-blur"));if(Number.isFinite(localBlur)&&localBlur>=0&&localBlur<=32)document.documentElement.style.setProperty("--glass-blur",localBlur+"px");
 
 const {data:cats,error:catError}=await supabase.from("categories").select("id,slug,name,description").order("name");
 if(catError)console.error(catError);
 const {data:rows,error:contentError}=await supabase.from("contents").select("id,slug,reading_minutes,cover_image,categories(name,slug),content_translations!inner(title,summary,body,language_code,status)").eq("content_type","article").eq("status","published").eq("content_translations.status","published").eq("content_translations.language_code","fr").order("published_at",{ascending:false});
 if(contentError)console.error(contentError);
 const articles=(rows||[]).map(r=>{const t=Array.isArray(r.content_translations)?r.content_translations[0]:r.content_translations;return {...r,title:t?.title||"Sans titre",summary:t?.summary||"",body:Array.isArray(t?.body)?t.body:[],category:r.categories?.name||"Découvertes",categorySlug:r.categories?.slug||"decouvertes",minutes:r.reading_minutes||1};});
+const categorySlugForPage=page==="topic"?(new URLSearchParams(location.search).get("category")||null):null;
+const activitySessionKey=crypto.randomUUID();
+const activityStartedAt=new Date().toISOString();
+let activeSeconds=0;
+let lastActivityTick=Date.now();
+function flushActivity(){
+ const now=Date.now();
+ if(document.visibilityState==="visible")activeSeconds+=Math.max(0,Math.round((now-lastActivityTick)/1000));
+ lastActivityTick=now;
+ const session={user_id:user.id,session_key:activitySessionKey,route_path:location.pathname,category_slug:categorySlugForPage,content_slug:null,started_at:activityStartedAt,last_heartbeat_at:new Date(now).toISOString(),seconds_spent:Math.min(14400,activeSeconds)};
+ void supabase.from("member_activity_sessions").upsert(session,{onConflict:"user_id,session_key"}).then(({error})=>{if(error)console.warn("UlimVerse activity tracking:",error.message);});
+}
+const activityTimer=window.setInterval(flushActivity,30000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushActivity();else lastActivityTick=Date.now();});
+window.addEventListener("pagehide",()=>{flushActivity();window.clearInterval(activityTimer);});
+function recordContentEvent(contentId,categorySlug,eventType){
+ if(!contentId||!["impression","open","save","dismiss","share","complete"].includes(eventType))return;
+ void supabase.from("member_content_events").insert({user_id:user.id,content_id:contentId,category_slug:categorySlug,event_type:eventType}).then(({error})=>{if(error)console.warn("UlimVerse event tracking:",error.message);});
+}
+
 function categoryCard(c){
  const count=articles.filter(a=>a.categorySlug===c.slug).length;
  return '<a class="theme-card theme-'+escapeHTML(c.slug)+' '+artClass(c.slug)+'" href="./topic.html?category='+encodeURIComponent(c.slug)+'"><div class="theme-card-art" style="background-image:url(./assets/themes/'+encodeURIComponent(c.slug)+'.svg)"><span class="theme-card-label">'+escapeHTML(c.name)+'</span></div><div class="theme-card-body"><h3>'+escapeHTML(c.name)+'</h3><p>'+escapeHTML(c.description||"Un univers à découvrir.")+'</p><small>'+count+' contenu(s) · Explorer ↗</small></div></a>';
@@ -42,9 +66,64 @@ if(page==="home"){
  const count=articles.length;
  $("#homeArticleCount").textContent=count+" contenus disponibles";
  $("#homeThemeCount").textContent=(cats||[]).filter(c=>c.slug!=="snipling-mentality").length+" univers à explorer";
- const latest=articles.slice(0,3);
- $("#homeLatest").innerHTML=latest.map(a=>'<a class="latest-item" href="./topic.html?category='+encodeURIComponent(a.categorySlug)+'"><span class="latest-kicker">'+escapeHTML(a.category)+'</span><strong>'+escapeHTML(a.title)+'</strong><small>'+escapeHTML(a.summary)+'</small></a>').join("")||'<p class="muted">Les premières découvertes arrivent bientôt.</p>';
+ const [prefs,activity,events,favorites,dismissed]=await Promise.all([
+  supabase.from("member_preferences").select("interest_slugs").eq("user_id",user.id).maybeSingle(),
+  supabase.from("member_activity_sessions").select("category_slug,seconds_spent").eq("user_id",user.id),
+  supabase.from("member_content_events").select("content_id,category_slug,event_type").eq("user_id",user.id),
+  supabase.from("favorites").select("content_id,contents(categories(slug))").eq("user_id",user.id),
+  supabase.from("member_content_events").select("content_id").eq("user_id",user.id).eq("event_type","dismiss")
+ ]);
+ const interests=prefs.data?.interest_slugs||[];
+ const timeByCategory=new Map();(activity.data||[]).forEach(x=>{if(x.category_slug)timeByCategory.set(x.category_slug,(timeByCategory.get(x.category_slug)||0)+x.seconds_spent);});
+ const weightByCategory=new Map();(events.data||[]).forEach(x=>{if(!x.category_slug)return;const w=x.event_type==="open"?35:x.event_type==="save"?90:x.event_type==="share"?70:x.event_type==="complete"?80:0;weightByCategory.set(x.category_slug,(weightByCategory.get(x.category_slug)||0)+w);});
+ const favoriteCategories=new Set((favorites.data||[]).map(x=>{const c=Array.isArray(x.contents)?x.contents[0]:x.contents;const cat=Array.isArray(c?.categories)?c.categories[0]:c?.categories;return cat?.slug;}).filter(Boolean));
+ const dismissedIds=new Set((dismissed.data||[]).map(x=>x.content_id));
+ const personalized=articles.filter(a=>!dismissedIds.has(a.id)).map(a=>({...a,score:(interests.includes(a.categorySlug)?1000:0)+Math.min(300,Math.round((timeByCategory.get(a.categorySlug)||0)/60))+Math.min(350,weightByCategory.get(a.categorySlug)||0)+(favoriteCategories.has(a.categorySlug)?220:0)+(a.published_at?new Date(a.published_at).getTime()/1e12:0)})).sort((a,b)=>b.score-a.score).slice(0,6);
+ const target=$("#personalizedFeed")||$("#homeLatest");
+ target.innerHTML=personalized.map(a=>'<article class="latest-item feed-glass"><span class="latest-kicker">'+escapeHTML(a.category)+'</span><strong>'+escapeHTML(a.title)+'</strong><small>'+escapeHTML(a.summary)+'</small><div class="feed-actions"><a class="read" href="./topic.html?category='+encodeURIComponent(a.categorySlug)+'">Lire ↗</a><button data-save-article="'+escapeHTML(a.id)+'" data-category="'+escapeHTML(a.categorySlug)+'">Enregistrer</button><button data-dismiss-article="'+escapeHTML(a.id)+'" data-category="'+escapeHTML(a.categorySlug)+'">Masquer</button></div></article>').join("")||'<p class="muted">Les premières découvertes arrivent bientôt.</p>';
+ target.addEventListener("click",async e=>{const save=e.target.closest("[data-save-article]");const hide=e.target.closest("[data-dismiss-article]");if(save){save.disabled=true;const id=save.dataset.saveArticle,slug=save.dataset.category;const {error}=await supabase.from("favorites").upsert({user_id:user.id,content_id:id},{onConflict:"user_id,content_id",ignoreDuplicates:true});if(!error){recordContentEvent(id,slug,"save");save.textContent="Enregistré ✓";}else{save.disabled=false;save.textContent="Erreur";}}if(hide){const id=hide.dataset.dismissArticle,slug=hide.dataset.category;recordContentEvent(id,slug,"dismiss");hide.closest(".latest-item").remove();}});
 }
+if(page==="dashboard"){
+ const status=$("#dashboardStatus"),blur=$("#glassBlur"),blurLabel=$("#glassBlurValue"),classic=$("#dashboardClassic"),ninja=$("#dashboardNinja"),modeButtons=document.querySelectorAll("[data-dashboard-mode]");
+ const [pref,activity,quiz,challenge,lesson,posts]=await Promise.all([
+  supabase.from("member_preferences").select("dashboard_view,background_blur,interest_slugs").eq("user_id",user.id).maybeSingle(),
+  supabase.from("member_activity_sessions").select("category_slug,seconds_spent,started_at").eq("user_id",user.id),
+  supabase.from("quiz_attempts").select("id").eq("user_id",user.id),
+  supabase.from("user_challenges").select("challenge_id,status").eq("user_id",user.id).eq("status","completed"),
+  supabase.from("lesson_progress").select("lesson_id").eq("user_id",user.id).not("completed_at","is",null),
+  supabase.from("community_posts").select("id").eq("author_id",user.id).eq("status","published")
+ ]);
+ const interests=pref.data?.interest_slugs||[];
+ const sessions=activity.data||[];
+ const secondsByCategory=new Map();const activeDays=new Set();
+ sessions.forEach(x=>{if(x.category_slug)secondsByCategory.set(x.category_slug,(secondsByCategory.get(x.category_slug)||0)+x.seconds_spent);if(x.started_at)activeDays.add(new Date(x.started_at).toISOString().slice(0,10));});
+ const totalSeconds=sessions.reduce((s,x)=>s+x.seconds_spent,0);
+ const categoryStats=[...(secondsByCategory.entries())].map(([slug,seconds])=>({slug,name:cats.find(c=>c.slug===slug)?.name||slug,seconds})).sort((a,b)=>b.seconds-a.seconds);
+ const mode=pref.data?.dashboard_view==="ninja"?"ninja":"classic";
+ const blurValue=Math.max(0,Math.min(32,Number(pref.data?.background_blur??18)));
+ document.documentElement.style.setProperty("--glass-blur",blurValue+"px");localStorage.setItem("ulimverse-glass-blur",String(blurValue));blur.value=blurValue;blurLabel.textContent=blurValue+" px";
+ $("#dashTotalTime").textContent=Math.floor(totalSeconds/3600)+" h "+Math.floor((totalSeconds%3600)/60)+" min";
+ $("#dashActiveDays").textContent=activeDays.size;$("#dashQuizCount").textContent=quiz.data?.length||0;$("#dashChallengeCount").textContent=challenge.data?.length||0;$("#dashLessonCount").textContent=lesson.data?.length||0;$("#dashPostCount").textContent=posts.data?.length||0;
+ const maxSeconds=Math.max(1,...categoryStats.map(x=>x.seconds));
+ $("#categoryTime").innerHTML=categoryStats.map(x=>'<div class="time-bar-row"><div><strong>'+escapeHTML(x.name)+'</strong><span>'+Math.round(x.seconds/60)+' min</span></div><div class="time-track"><i style="width:'+Math.round(x.seconds/maxSeconds*100)+'%"></i></div></div>').join("")||'<p class="muted">Ton temps par univers apparaîtra après tes premières visites.</p>';
+ const visibleCats=(cats||[]).filter(c=>c.slug!=="snipling-mentality");
+ $("#interestChoices").innerHTML=visibleCats.map(c=>'<label class="interest-choice"><input type="checkbox" value="'+escapeHTML(c.slug)+'" '+(interests.includes(c.slug)?"checked":"")+'><span>'+escapeHTML(c.name)+'</span></label>').join("");
+ const weights=[Math.min(100,visibleCats.filter(c=>secondsByCategory.has(c.slug)).length*18),Math.min(100,(quiz.data?.length||0)*12),Math.min(100,activeDays.size*4),Math.min(100,(challenge.data?.length||0)*20),Math.min(100,(lesson.data?.length||0)*10),Math.min(100,(posts.data?.length||0)*20)];
+ const labels=["Exploration","Connaissances","Discipline","Persévérance","Apprentissage","Communauté"];
+ const angle=i=>Math.PI*2*i/6-Math.PI/2;const point=(i,v)=>(150+Math.cos(angle(i))*105*v/100)+","+(150+Math.sin(angle(i))*105*v/100);
+ const grid=[20,40,60,80,100].map(v=>'<polygon points="'+weights.map((_,i)=>point(i,v)).join(" ")+'" class="radar-grid"></polygon>').join("");
+ const axes=weights.map((_,i)=>'<line x1="150" y1="150" x2="'+(150+Math.cos(angle(i))*105)+'" y2="'+(150+Math.sin(angle(i))*105)+'" class="radar-axis"></line>').join("");
+ const polygon='<polygon points="'+weights.map((v,i)=>point(i,v)).join(" ")+'" class="radar-value"></polygon>';
+ const names=labels.map((x,i)=>'<text x="'+(150+Math.cos(angle(i))*132)+'" y="'+(150+Math.sin(angle(i))*132)+'" text-anchor="middle" dominant-baseline="middle" class="radar-label">'+x+'</text>').join("");
+ $("#ninjaRadar").innerHTML='<svg viewBox="0 0 300 300" role="img" aria-label="Profil Ninja, indicateurs d’activité">'+grid+axes+polygon+names+'</svg>';
+ $("#ninjaMetrics").innerHTML=labels.map((x,i)=>'<div class="ninja-metric"><span>'+x+'</span><strong>'+weights[i]+'/100</strong><small>Indicateur basé sur l’activité</small></div>').join("");
+ const setMode=(m,persist=true)=>{classic.hidden=m!=="classic";ninja.hidden=m!=="ninja";modeButtons.forEach(b=>b.classList.toggle("active",b.dataset.dashboardMode===m));if(persist)void savePreferences({dashboard_view:m});};
+ modeButtons.forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.dashboardMode,true)));setMode(mode,false);
+ async function savePreferences(values){status.textContent="Enregistrement…";const {error}=await supabase.from("member_preferences").upsert({user_id:user.id,...values});status.textContent=error?"Échec de sauvegarde":"Préférences enregistrées";if(error)console.warn(error);}
+ blur.addEventListener("input",()=>{const n=Number(blur.value);document.documentElement.style.setProperty("--glass-blur",n+"px");localStorage.setItem("ulimverse-glass-blur",String(n));blurLabel.textContent=n+" px";clearTimeout(window.__uvBlurTimer);window.__uvBlurTimer=setTimeout(()=>savePreferences({background_blur:n}),300);});
+ $("#interestChoices").addEventListener("change",e=>{const box=e.target.closest("input[type=checkbox]");if(!box)return;const next=[...$("#interestChoices").querySelectorAll("input:checked")].map(x=>x.value);void savePreferences({interest_slugs:next});});
+}
+
 if(page==="vision"){
  const {data:laws,error}=await supabase.from("contents").select("slug,created_at,content_translations!inner(title,summary,body,language_code,status)").eq("content_type","snipling_law").eq("status","published").eq("content_translations.status","published").eq("content_translations.language_code","fr").order("created_at");
  const grid=$("#lawsGrid");
@@ -53,7 +132,7 @@ if(page==="vision"){
 }
 let current=null;
 const modal=$("#articleModal");
-function openArticle(id){current=articles.find(a=>String(a.id)===String(id));if(!current)return;$("#articleMeta").textContent=current.category+" · "+current.minutes+" min de lecture";$("#articleTitle").textContent=current.title;const body=$("#articleBody");body.replaceChildren();current.body.forEach(b=>{const p=document.createElement("p");p.textContent=b.text||"";body.appendChild(p);});modal.classList.add("open");document.body.style.overflow="hidden";}
+function openArticle(id){current=articles.find(a=>String(a.id)===String(id));if(!current)return;recordContentEvent(current.id,current.categorySlug,"open");$("#articleMeta").textContent=current.category+" · "+current.minutes+" min de lecture";$("#articleTitle").textContent=current.title;const body=$("#articleBody");body.replaceChildren();current.body.forEach(b=>{const p=document.createElement("p");p.textContent=b.text||"";body.appendChild(p);});modal.classList.add("open");document.body.style.overflow="hidden";}
 function closeArticle(){if("speechSynthesis"in window)speechSynthesis.cancel();modal.classList.remove("open");document.body.style.overflow="";}
 if(modal){document.addEventListener("click",e=>{const b=e.target.closest("[data-article]");if(b)openArticle(b.dataset.article);});$("#closeArticle").onclick=closeArticle;modal.addEventListener("click",e=>{if(e.target===modal)closeArticle();});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeArticle();});$("#audioPlay").onclick=()=>{if(!current||!("speechSynthesis"in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(current.title+". "+current.body.map(b=>b.text||"").join(" "));u.lang="fr-FR";u.rate=Number($("#audioRate").value)||1;const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith("fr"));if(v)u.voice=v;speechSynthesis.speak(u);};$("#audioPause").onclick=()=>{if(speechSynthesis.speaking)speechSynthesis.pause();};$("#audioStop").onclick=()=>speechSynthesis.cancel();}
 if(page==="topic"){
@@ -61,7 +140,7 @@ if(page==="topic"){
  const c=(cats||[]).find(x=>x.slug===key);const banner=$("#themeBanner"),list=$("#topicArticles");
  if(!c){$("#topicTitle").textContent="Univers introuvable";$("#topicDescription").textContent="Retourne dans Explorer pour choisir un thème.";list.innerHTML='<a class="read" href="./explore.html">Retour à Explorer ↗</a>';}
  else{
-  document.title=c.name+" — OmniVerse";$("#topicTitle").textContent=c.name;$("#topicDescription").textContent=c.description||"Explore les contenus de cet univers.";banner.classList.add("theme-"+c.slug);banner.style.backgroundImage='linear-gradient(90deg,rgba(8,8,18,.84),rgba(8,8,18,.12)),url("./assets/themes/'+c.slug+'.svg")';
+  document.title=c.name+" — UlimVerse";$("#topicTitle").textContent=c.name;$("#topicDescription").textContent=c.description||"Explore les contenus de cet univers.";banner.classList.add("theme-"+c.slug);banner.style.backgroundImage='linear-gradient(90deg,rgba(8,8,18,.84),rgba(8,8,18,.12)),url("./assets/themes/'+c.slug+'.svg")';
   const found=articles.filter(a=>a.categorySlug===c.slug);
   list.innerHTML=found.map(a=>'<article class="article theme-'+c.slug+' '+artClass(c.slug)+'"><div class="article-art" style="background-image:url(./assets/themes/'+c.slug+'.svg)"></div><div class="article-body"><div class="meta">'+escapeHTML(a.category)+' · '+a.minutes+' min de lecture</div><h3>'+escapeHTML(a.title)+'</h3><p>'+escapeHTML(a.summary)+'</p><button class="read" data-article="'+escapeHTML(a.id)+'">Lire l’article ↗</button></div></article>').join("")||'<div class="empty">Les contenus de cet univers arrivent bientôt.</div>';
  }
@@ -76,5 +155,5 @@ if(page==="profile"){
  $("#profileForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("#profileSave");btn.disabled=true;$("#profileMessage").textContent="Enregistrement…";try{const updates={display_name:$("#profileDisplayName").value.trim()||profile.username};const file=$("#profilePhoto").files[0];if(file){const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";const path=user.id+"/profile."+ext;const {error:upErr}=await supabase.storage.from("avatars").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});if(upErr)throw upErr;updates.avatar_url=supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;}const {error}=await supabase.from("profiles").update(updates).eq("id",user.id);if(error)throw error;Object.assign(profile,updates);renderNav();setPhoto(profile.avatar_url);$("#profileMessage").textContent="Profil mis à jour."; }catch(err){$("#profileMessage").textContent=err.message||"Erreur pendant l'enregistrement.";}finally{btn.disabled=false;}});
  $("#settingsGear").addEventListener("click",()=>$("#settingsPanel").classList.toggle("open"));
  $("#logoutButton").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)$("#profileMessage").textContent=error.message;else window.location.replace("./");});
- $("#deleteRequest").addEventListener("click",async()=>{if(!confirm("Confirmer l'envoi d'une demande de suppression de compte ? Cette action ne supprime pas immédiatement les données."))return;const {error}=await supabase.from("account_deletion_requests").insert({user_id:user.id});$("#deleteMessage").textContent=error?error.message:"Demande enregistrée. L'équipe OmniVerse devra finaliser la suppression.";});
+ $("#deleteRequest").addEventListener("click",async()=>{if(!confirm("Confirmer l'envoi d'une demande de suppression de compte ? Cette action ne supprime pas immédiatement les données."))return;const {error}=await supabase.from("account_deletion_requests").insert({user_id:user.id});$("#deleteMessage").textContent=error?error.message:"Demande enregistrée. L'équipe UlimVerse devra finaliser la suppression.";});
 }

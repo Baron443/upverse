@@ -10,7 +10,7 @@ type ArticleRow = { id: string; slug: string; reading_minutes: number | null; co
 
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}) {
   const {slug}=await params;
-  return {title:slug.replaceAll("-"," ")+" — Explorer",description:"Découvre les contenus de cet univers sur OmniVerse."};
+  return {title:slug.replaceAll("-"," ")+" — Explorer",description:"Découvre les contenus de cet univers sur UlimVerse."};
 }
 
 export default async function TopicPage({params}:{params:Promise<{slug:string}>}) {
@@ -24,10 +24,10 @@ export default async function TopicPage({params}:{params:Promise<{slug:string}>}
   return <>
     <SiteHeader/>
     <main><section className={"theme-banner theme-"+category.slug} style={{backgroundImage:'linear-gradient(90deg,rgba(8,8,18,.88),rgba(8,8,18,.22)),url("/assets/themes/'+category.slug+'.svg")'}}>
-      <div className="wrap"><div className="eyebrow">UNIVERS OmniVerse</div><h1>{category.name}</h1><p>{category.description||"Explore les contenus de cet univers."}</p></div>
+      <div className="wrap"><div className="eyebrow">UNIVERS UlimVerse</div><h1>{category.name}</h1><p>{category.description||"Explore les contenus de cet univers."}</p></div>
     </section><section className="section wrap"><div className="eyebrow">À DÉCOUVRIR</div><h2>Les contenus de cet univers</h2><div className="articles">
-      {((rows || []) as ArticleRow[]).map(row=>{const t=Array.isArray(row.content_translations)?row.content_translations[0]:row.content_translations;return <article className="article" id={"article-" + row.slug} key={row.id}><div className="article-art" style={{backgroundImage:"url(/assets/themes/"+category.slug+".svg)"}}/><div className="article-body"><div className="meta">{category.name} · {row.reading_minutes||1} min de lecture</div><h3>{t?.title||"Sans titre"}</h3><p>{t?.summary||""}</p><details><summary className="read">Lire et écouter l’article ↗</summary><ArticleReader title={t?.title||"Article OmniVerse"} body={(Array.isArray(t?.body)?t.body:[]).map(block=>block.text||"")} />{(Array.isArray(t?.body)?t.body:[]).map((block,i)=><p key={i}>{block.text||""}</p>)}</details></div></article>;})}
+      {((rows || []) as ArticleRow[]).map(row=>{const t=Array.isArray(row.content_translations)?row.content_translations[0]:row.content_translations;return <article className="article" id={"article-" + row.slug} key={row.id}><div className="article-art" style={{backgroundImage:"url(/assets/themes/"+category.slug+".svg)"}}/><div className="article-body"><div className="meta">{category.name} · {row.reading_minutes||1} min de lecture</div><h3>{t?.title||"Sans titre"}</h3><p>{t?.summary||""}</p><details><summary className="read">Lire et écouter l’article ↗</summary><ArticleReader title={t?.title||"Article UlimVerse"} body={(Array.isArray(t?.body)?t.body:[]).map(block=>block.text||"")} />{(Array.isArray(t?.body)?t.body:[]).map((block,i)=><p key={i}>{block.text||""}</p>)}</details></div></article>;})}
     </div>{(!rows||rows.length===0)&&<div className="empty">Les contenus de cet univers arrivent bientôt.</div>}<p><Link className="read" href="/explore">← Retour aux univers</Link></p></section></main>
-    <footer><div className="wrap">OmniVerse — Entertain · Learn · Evolve</div></footer>
+    <footer><div className="wrap">UlimVerse — Entertain · Learn · Evolve</div></footer>
   </>;
 }

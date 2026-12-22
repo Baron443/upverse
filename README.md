@@ -1,4 +1,4 @@
-# OmniVerse
+# UlimVerse
 
 **Entertain · Learn · Evolve**
 
@@ -7,7 +7,7 @@ Plateforme de découverte, de divertissement, de culture et d’apprentissage av
 ## Développement
 
 - Node.js 22+
-- `npm ci`
+- `npm install`
 - `npm run dev`
 
 ## Vérifications
