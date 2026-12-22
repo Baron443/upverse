@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -108,7 +109,7 @@ export default function AuthForm({ initialMode, initialError }: { initialMode: M
         <a className="brand" href="/">UP<span>VERSE</span></a>
         <div className="eyebrow" style={{marginTop:22}}>ENTERTAIN · LEARN · EVOLVE</div>
         <h1>{mode === "signup" ? "Rejoins ton univers." : "Heureux de te revoir."}</h1>
-        <p className="muted">{mode === "signup" ? "Crée ton compte UPVERSE en quelques instants." : "Connecte-toi pour retrouver ton espace personnel."}</p>
+        <p className="muted">{mode === "signup" ? "Crée ton compte OmniVerse en quelques instants." : "Connecte-toi pour retrouver ton espace personnel."}</p>
         <div className="auth-tabs">
           <button type="button" className={mode === "signup" ? "active" : ""} onClick={() => changeMode("signup")}>Créer un compte</button>
           <button type="button" className={mode === "login" ? "active" : ""} onClick={() => changeMode("login")}>Se connecter</button>
@@ -144,7 +145,7 @@ export default function AuthForm({ initialMode, initialError }: { initialMode: M
         )}
         {error && <p className="auth-error" role="alert">{error}</p>}
         {message && <p className="auth-success" role="status">{message}</p>}
-        <p className="auth-note">En continuant, tu acceptes les conditions d'utilisation et la politique de confidentialité d'UPVERSE. Les connexions Google et Facebook sont vérifiées directement par leurs fournisseurs. Un pseudo unique sera demandé lors de la première connexion.</p>
+        <p className="auth-note">En continuant, tu acceptes les conditions d'utilisation et la politique de confidentialité d'OmniVerse. Les connexions Google et Facebook sont vérifiées directement par leurs fournisseurs. Un pseudo unique sera demandé lors de la première connexion.</p>
         <p className="auth-note" style={{textAlign:"center",marginTop:18}}>
           {mode === "signup" ? <>Tu as déjà un compte ? <button type="button" className="read" onClick={()=>changeMode("login")}>Se connecter</button></> : <>Tu n'as pas encore de compte ? <button type="button" className="read" onClick={()=>changeMode("signup")}>Créer un compte</button></>}
         </p>

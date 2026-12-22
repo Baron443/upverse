@@ -27,7 +27,7 @@ export default function PersonalizedFeedCard(props: Props) {
   return (
     <article className="feed-card glass-surface">
       <div className="feed-card-top"><span className="eyebrow">{props.categoryName}</span><div className="feed-card-actions"><button className="feed-save" onClick={() => void saveContent()}>{saved ? "Enregistré ✓" : "Enregistrer"}</button><button className="feed-dismiss" onClick={() => { setHidden(true); void event("dismiss"); }}>Masquer</button></div></div>
-      <h3><Link href={"/topic/" + props.categorySlug} onClick={() => void event("open")}>{props.title}</Link></h3>
+      <h3><Link href={"/topic/" + props.categorySlug + "#article-" + props.slug} onClick={() => void event("open")}>{props.title}</Link></h3>
       <p>{props.summary}</p>
       <div className="feed-card-bottom"><span>{props.readingMinutes} min de lecture</span><Link href={"/topic/" + props.categorySlug} onClick={() => void event("open")}>Découvrir ↗</Link></div>
     </article>

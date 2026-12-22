@@ -21,7 +21,8 @@ export default function ProfileEditor({profile,email}:{profile:Profile;email:str
  const router=useRouter();
 
  useEffect(()=>{
-  const saved=localStorage.getItem("upverse-theme")==="light"?"light":"dark";
+  const saved=localStorage.getItem("omniverse-theme")==="light"?"light":"dark";
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Synchronize React state with the saved browser theme on mount.
   setTheme(saved);document.documentElement.dataset.theme=saved;
  },[]);
 
@@ -33,7 +34,7 @@ export default function ProfileEditor({profile,email}:{profile:Profile;email:str
  }
 
  function changeTheme(next:"dark"|"light"){
-  setTheme(next);document.documentElement.dataset.theme=next;localStorage.setItem("upverse-theme",next);
+  setTheme(next);document.documentElement.dataset.theme=next;localStorage.setItem("omniverse-theme",next);
  }
 
  async function save(event:React.FormEvent<HTMLFormElement>){
@@ -65,13 +66,13 @@ export default function ProfileEditor({profile,email}:{profile:Profile;email:str
  }
 
  async function requestDeletion(){
-  if(!window.confirm("Envoyer une demande de suppression de ton compte UPVERSE ? Le compte ne sera pas supprimé immédiatement."))return;
+  if(!window.confirm("Envoyer une demande de suppression de ton compte OmniVerse ? Le compte ne sera pas supprimé immédiatement."))return;
   setError("");setMessage("Envoi de la demande…");
   const {data:{user}}=await supabase.auth.getUser();
   if(!user){setError("Session expirée.");return;}
   const {error}=await supabase.from("account_deletion_requests").insert({user_id:user.id});
   if(error){setError(error.message);return;}
-  setMessage("Demande enregistrée. L'équipe UPVERSE devra finaliser la suppression.");
+  setMessage("Demande enregistrée. L'équipe OmniVerse devra finaliser la suppression.");
  }
 
  return <div className="profile-layout">
@@ -95,11 +96,11 @@ export default function ProfileEditor({profile,email}:{profile:Profile;email:str
   </section>
   <aside className="settings-card">
    <h3>Préférences et sécurité</h3>
-   <p className="muted">Personnalise ton expérience et gère ton compte UPVERSE.</p>
+   <p className="muted">Personnalise ton expérience et gère ton compte OmniVerse.</p>
    <strong>Apparence</strong>
    <div className="theme-choice-row"><button type="button" className={"theme-choice"+(theme==="dark"?" active":"")} onClick={()=>changeTheme("dark")}>Sombre</button><button type="button" className={"theme-choice"+(theme==="light"?" active":"")} onClick={()=>changeTheme("light")}>Clair</button></div>
    <button className="settings-action" type="button" onClick={logout}>Se déconnecter</button>
-   <div style={{marginTop:22,borderTop:"1px solid var(--line)",paddingTop:18}}><h3>Suppression du compte</h3><p className="auth-note">Tu peux demander la suppression de ton compte. L'équipe UPVERSE traitera la demande selon la procédure prévue.</p><button className="danger-action" type="button" onClick={requestDeletion}>Demander la suppression</button></div>
+   <div style={{marginTop:22,borderTop:"1px solid var(--line)",paddingTop:18}}><h3>Suppression du compte</h3><p className="auth-note">Tu peux demander la suppression de ton compte. L'équipe OmniVerse traitera la demande selon la procédure prévue.</p><button className="danger-action" type="button" onClick={requestDeletion}>Demander la suppression</button></div>
   </aside>
  </div>;
 }
