@@ -18,9 +18,9 @@ function renderNav(){
 }
 renderNav();
 supabase.auth.onAuthStateChange((_event,s)=>{if(!s)window.location.replace("./");});
-const storedTheme=localStorage.getItem("upverse-theme")||"dark";
+const storedTheme=localStorage.getItem("omniverse-theme")||localStorage.getItem("upverse-theme")||"dark";
 document.documentElement.dataset.theme=storedTheme;
-function setTheme(mode){document.documentElement.dataset.theme=mode;localStorage.setItem("upverse-theme",mode);document.querySelectorAll("[data-theme-choice]").forEach(b=>b.classList.toggle("active",b.dataset.themeChoice===mode));}
+function setTheme(mode){document.documentElement.dataset.theme=mode;localStorage.setItem("omniverse-theme",mode);document.querySelectorAll("[data-theme-choice]").forEach(b=>b.classList.toggle("active",b.dataset.themeChoice===mode));}
 const themeButtons=document.querySelectorAll("[data-theme-choice]");
 themeButtons.forEach(b=>b.addEventListener("click",()=>setTheme(b.dataset.themeChoice)));
 setTheme(storedTheme);
@@ -61,7 +61,7 @@ if(page==="topic"){
  const c=(cats||[]).find(x=>x.slug===key);const banner=$("#themeBanner"),list=$("#topicArticles");
  if(!c){$("#topicTitle").textContent="Univers introuvable";$("#topicDescription").textContent="Retourne dans Explorer pour choisir un thème.";list.innerHTML='<a class="read" href="./explore.html">Retour à Explorer ↗</a>';}
  else{
-  document.title=c.name+" — UPVERSE";$("#topicTitle").textContent=c.name;$("#topicDescription").textContent=c.description||"Explore les contenus de cet univers.";banner.classList.add("theme-"+c.slug);banner.style.backgroundImage='linear-gradient(90deg,rgba(8,8,18,.84),rgba(8,8,18,.12)),url("./assets/themes/'+c.slug+'.svg")';
+  document.title=c.name+" — OmniVerse";$("#topicTitle").textContent=c.name;$("#topicDescription").textContent=c.description||"Explore les contenus de cet univers.";banner.classList.add("theme-"+c.slug);banner.style.backgroundImage='linear-gradient(90deg,rgba(8,8,18,.84),rgba(8,8,18,.12)),url("./assets/themes/'+c.slug+'.svg")';
   const found=articles.filter(a=>a.categorySlug===c.slug);
   list.innerHTML=found.map(a=>'<article class="article theme-'+c.slug+' '+artClass(c.slug)+'"><div class="article-art" style="background-image:url(./assets/themes/'+c.slug+'.svg)"></div><div class="article-body"><div class="meta">'+escapeHTML(a.category)+' · '+a.minutes+' min de lecture</div><h3>'+escapeHTML(a.title)+'</h3><p>'+escapeHTML(a.summary)+'</p><button class="read" data-article="'+escapeHTML(a.id)+'">Lire l’article ↗</button></div></article>').join("")||'<div class="empty">Les contenus de cet univers arrivent bientôt.</div>';
  }
@@ -76,5 +76,5 @@ if(page==="profile"){
  $("#profileForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("#profileSave");btn.disabled=true;$("#profileMessage").textContent="Enregistrement…";try{const updates={display_name:$("#profileDisplayName").value.trim()||profile.username};const file=$("#profilePhoto").files[0];if(file){const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";const path=user.id+"/profile."+ext;const {error:upErr}=await supabase.storage.from("avatars").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});if(upErr)throw upErr;updates.avatar_url=supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;}const {error}=await supabase.from("profiles").update(updates).eq("id",user.id);if(error)throw error;Object.assign(profile,updates);renderNav();setPhoto(profile.avatar_url);$("#profileMessage").textContent="Profil mis à jour."; }catch(err){$("#profileMessage").textContent=err.message||"Erreur pendant l'enregistrement.";}finally{btn.disabled=false;}});
  $("#settingsGear").addEventListener("click",()=>$("#settingsPanel").classList.toggle("open"));
  $("#logoutButton").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)$("#profileMessage").textContent=error.message;else window.location.replace("./");});
- $("#deleteRequest").addEventListener("click",async()=>{if(!confirm("Confirmer l'envoi d'une demande de suppression de compte ? Cette action ne supprime pas immédiatement les données."))return;const {error}=await supabase.from("account_deletion_requests").insert({user_id:user.id});$("#deleteMessage").textContent=error?error.message:"Demande enregistrée. L'équipe UPVERSE devra finaliser la suppression.";});
+ $("#deleteRequest").addEventListener("click",async()=>{if(!confirm("Confirmer l'envoi d'une demande de suppression de compte ? Cette action ne supprime pas immédiatement les données."))return;const {error}=await supabase.from("account_deletion_requests").insert({user_id:user.id});$("#deleteMessage").textContent=error?error.message:"Demande enregistrée. L'équipe OmniVerse devra finaliser la suppression.";});
 }

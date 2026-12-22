@@ -10,14 +10,16 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/auth?mode=login");
 
-  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  const sinceDate = new Date();
+  sinceDate.setUTCDate(sinceDate.getUTCDate() - 30);
+  const since = sinceDate.toISOString();
   const [preferenceResult, categoryResult, activityResult, quizResult, challengeResult, lessonResult, communityResult] = await Promise.all([
     supabase.from("member_preferences").select("dashboard_view,background_blur,interest_slugs").eq("user_id", user.id).maybeSingle(),
     supabase.from("categories").select("slug,name").order("name"),
     supabase.from("member_activity_sessions").select("category_slug,seconds_spent,started_at").eq("user_id", user.id).gte("started_at", since),
     supabase.from("quiz_attempts").select("id").eq("user_id", user.id),
     supabase.from("user_challenges").select("challenge_id,status").eq("user_id", user.id).eq("status", "completed"),
-    supabase.from("lesson_progress").select("lesson_id").eq("user_id", user.id),
+    supabase.from("lesson_progress").select("lesson_id").eq("user_id", user.id).not("completed_at", "is", null),
     supabase.from("community_posts").select("id").eq("author_id", user.id).eq("status", "published")
   ]);
 
@@ -51,6 +53,6 @@ export default async function DashboardPage() {
         categories: categoryStats
       }}
     />
-    <footer><div className="wrap">DimensionVerse — <a href="/app">Retour au fil d’actualité</a></div></footer>
+    <footer><div className="wrap">OmniVerse — <a href="/app">Retour au fil d’actualité</a></div></footer>
   </>;
 }

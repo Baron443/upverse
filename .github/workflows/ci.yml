@@ -1,10 +1,10 @@
-name: UPVERSE Next.js checks
+name: OmniVerse CI
 
 on:
   pull_request:
     branches: [main]
   push:
-    branches: [migration/nextjs-clean-rebuild]
+    branches: [main]
   workflow_dispatch:
 
 jobs:

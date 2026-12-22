@@ -5,18 +5,18 @@ import ActivityTracker from "@/components/activity-tracker";
 import GlassPreferenceLoader from "@/components/glass-preference-loader";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  ...(process.env.NEXT_PUBLIC_SITE_URL ? { metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL) } : {}),
   title: {
-    default: "DimensionVerse — Entertain · Learn · Evolve",
-    template: "%s — DimensionVerse"
+    default: "OmniVerse — Entertain · Learn · Evolve",
+    template: "%s — OmniVerse"
   },
   description: "Découvre des idées, des histoires, des cultures et des connaissances. Divertis-toi, apprends et développe ton potentiel, sans pression.",
-  applicationName: "DimensionVerse",
+  applicationName: "OmniVerse",
   verification: { google: "VjD9PUWT6oHMQ9V5IpZ-4V8XmDYvDL7pYSnqs_0Oa28" },
   openGraph: {
     type: "website",
-    siteName: "DimensionVerse",
-    title: "DimensionVerse — Entertain · Learn · Evolve",
+    siteName: "OmniVerse",
+    title: "OmniVerse — Entertain · Learn · Evolve",
     description: "Un univers de découverte, de divertissement et d'apprentissage."
   },
   robots: { index: true, follow: true }

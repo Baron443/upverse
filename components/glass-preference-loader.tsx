@@ -2,17 +2,38 @@
 
 import { useEffect } from "react";
 
+type MemberPreferences = {
+  background_blur?: unknown;
+  theme_mode?: unknown;
+};
+
+function applyTheme(theme: string | null) {
+  if (theme === "light" || theme === "dark") {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("omniverse-theme", theme);
+  } else {
+    delete document.documentElement.dataset.theme;
+  }
+}
+
 export default function GlassPreferenceLoader() {
   useEffect(() => {
     let active = true;
+    const localTheme = localStorage.getItem("omniverse-theme") || localStorage.getItem("upverse-theme");
+    applyTheme(localTheme);
+
     fetch("/api/member/preferences", { cache: "no-store" })
-      .then(response => response.ok ? response.json() : null)
+      .then(response => response.ok ? response.json() as Promise<MemberPreferences> : null)
       .then(data => {
-        if (active && data && Number.isInteger(data.background_blur)) {
-          document.documentElement.style.setProperty("--glass-blur", `${Math.max(0, Math.min(32, data.background_blur))}px`);
+        if (!active || !data) return;
+        if (Number.isInteger(data.background_blur)) {
+          const blur = Math.max(0, Math.min(32, data.background_blur as number));
+          document.documentElement.style.setProperty("--glass-blur", `${blur}px`);
         }
+        if (data.theme_mode === "light" || data.theme_mode === "dark") applyTheme(data.theme_mode);
       })
       .catch(() => {});
+
     return () => { active = false; };
   }, []);
   return null;

@@ -114,7 +114,7 @@ export default function DashboardExperience({ initialMode, initialBlur, initialI
       {mode === "classic" ? (
         <>
           <section className="dashboard-stat-grid">
-            <article className="dashboard-stat glass-surface"><span>Temps passé</span><strong>{totalHours} h {remainingMinutes} min</strong><small>Temps suivi sur DimensionVerse</small></article>
+            <article className="dashboard-stat glass-surface"><span>Temps passé</span><strong>{totalHours} h {remainingMinutes} min</strong><small>Temps suivi sur OmniVerse</small></article>
             <article className="dashboard-stat glass-surface"><span>Jours actifs</span><strong>{stats.activeDays}</strong><small>Sur les 30 derniers jours</small></article>
             <article className="dashboard-stat glass-surface"><span>Quiz réalisés</span><strong>{stats.quizzes}</strong><small>Activités de connaissance</small></article>
             <article className="dashboard-stat glass-surface"><span>Défis terminés</span><strong>{stats.challengesDone}</strong><small>Progression personnelle</small></article>

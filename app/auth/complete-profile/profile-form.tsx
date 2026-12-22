@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -56,7 +57,7 @@ export default function CompleteProfileForm({ initialName, initialAvatar }: { in
   }
 
   return <main className="auth-shell"><section className="auth-card">
-    <a className="brand" href="/">UP<span>VERSE</span></a>
+    <Link className="brand" href="/">Omni<span>Verse</span></Link>
     <div className="eyebrow" style={{marginTop:22}}>DERNIÈRE ÉTAPE</div>
     <h1>Personnalise ton profil.</h1>
     <p className="muted">Ton nom et ta photo ont été préremplis lorsqu'ils étaient transmis par ton fournisseur. Il ne te reste qu'à choisir un pseudo unique.</p>

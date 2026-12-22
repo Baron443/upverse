@@ -4,6 +4,13 @@ import SiteHeader from "@/components/site-header";
 import PersonalizedFeedCard from "@/components/personalized-feed-card";
 import { createClient } from "@/lib/supabase/server";
 
+type FeedCategory = { name: string; slug: string } | { name: string; slug: string }[] | null;
+type FeedTranslation = { title: string | null; summary: string | null } | { title: string | null; summary: string | null }[] | null;
+type FeedItem = { id: string; slug: string; reading_minutes: number | null; published_at: string | null; categories: FeedCategory; content_translations: FeedTranslation };
+type FavoriteCategory = { slug: string } | { slug: string }[] | null;
+type FavoriteContent = { categories: FavoriteCategory } | { categories: FavoriteCategory }[] | null;
+type FavoriteRow = { contents: FavoriteContent };
+
 export const metadata = { title: "Mon fil" };
 
 export default async function MemberHomePage() {
@@ -13,7 +20,9 @@ export default async function MemberHomePage() {
   const { data: profile } = await supabase.from("profiles").select("username,display_name").eq("id", user.id).maybeSingle();
   if (!profile?.username) redirect("/auth/complete-profile");
 
-  const since = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString();
+  const sinceDate = new Date();
+  sinceDate.setUTCDate(sinceDate.getUTCDate() - 60);
+  const since = sinceDate.toISOString();
   const [preferenceResult, activityResult, dismissedResult, eventResult, favoritesResult, contentCountResult, categoryCountResult, feedResult] = await Promise.all([
     supabase.from("member_preferences").select("interest_slugs").eq("user_id", user.id).maybeSingle(),
     supabase.from("member_activity_sessions").select("category_slug,seconds_spent").eq("user_id", user.id).gte("started_at", since),
@@ -38,18 +47,18 @@ export default async function MemberHomePage() {
     const weight = event.event_type === "open" ? 35 : event.event_type === "save" ? 90 : event.event_type === "share" ? 70 : event.event_type === "complete" ? 80 : 0;
     eventWeights.set(event.category_slug, (eventWeights.get(event.category_slug) || 0) + weight);
   }
-  const favoriteCategories = new Set((favoritesResult.data || []).map((favorite: any) => {
+  const favoriteCategories = new Set(((favoritesResult.data || []) as unknown as FavoriteRow[]).map(favorite => {
     const content = Array.isArray(favorite.contents) ? favorite.contents[0] : favorite.contents;
     const category = Array.isArray(content?.categories) ? content.categories[0] : content?.categories;
     return category?.slug;
-  }).filter(Boolean));
+  }).filter((slug): slug is string => typeof slug === "string"));
   for (const item of activityResult.data || []) {
     if (item.category_slug) activityByCategory.set(item.category_slug, (activityByCategory.get(item.category_slug) || 0) + item.seconds_spent);
   }
 
-  const feed = (feedResult.data || [])
-    .filter((item: any) => !dismissed.has(item.id))
-    .map((item: any) => {
+  const feed = ((feedResult.data || []) as unknown as FeedItem[])
+    .filter(item => !dismissed.has(item.id))
+    .map(item => {
       const translation = Array.isArray(item.content_translations) ? item.content_translations[0] : item.content_translations;
       const category = Array.isArray(item.categories) ? item.categories[0] : item.categories;
       const slug = category?.slug || "decouvertes";
@@ -83,6 +92,6 @@ export default async function MemberHomePage() {
         </aside>
       </section>
     </main>
-    <footer><div className="wrap">DimensionVerse — Entertain · Learn · Evolve</div></footer>
+    <footer><div className="wrap">OmniVerse — Entertain · Learn · Evolve</div></footer>
   </>;
 }

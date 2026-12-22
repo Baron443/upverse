@@ -70,15 +70,15 @@ async function loadPublishedLaws() {
     .order("created_at", { ascending: true });
 
   if (error) {
-    console.warn("UPVERSE: impossible de charger les lois publiées depuis Supabase.", error.message);
+    console.warn("OmniVerse: impossible de charger les lois publiées depuis Supabase.", error.message);
     return;
   }
 
   if (data && data.length) {
     renderPublishedLaws(data);
-    console.info(`UPVERSE: ${data.length} loi(s) chargée(s) depuis Supabase.`);
+    console.info(`OmniVerse: ${data.length} loi(s) chargée(s) depuis Supabase.`);
   } else {
-    console.info("UPVERSE: aucune loi publiée pour le moment ; affichage du contenu de secours.");
+    console.info("OmniVerse: aucune loi publiée pour le moment ; affichage du contenu de secours.");
   }
 }
 
