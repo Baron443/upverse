@@ -21,7 +21,9 @@ export default function ProfileEditor({profile,email}:{profile:Profile;email:str
  const router=useRouter();
 
  useEffect(()=>{
-  const saved=localStorage.getItem("omniverse-theme")==="light"?"light":"dark";
+  const storedTheme=localStorage.getItem("omniverse-theme")||localStorage.getItem("upverse-theme");
+  const saved=storedTheme==="light"?"light":"dark";
+  localStorage.setItem("omniverse-theme",saved);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- Synchronize React state with the saved browser theme on mount.
   setTheme(saved);document.documentElement.dataset.theme=saved;
  },[]);
@@ -35,6 +37,7 @@ export default function ProfileEditor({profile,email}:{profile:Profile;email:str
 
  function changeTheme(next:"dark"|"light"){
   setTheme(next);document.documentElement.dataset.theme=next;localStorage.setItem("omniverse-theme",next);
+  void fetch("/api/member/preferences",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({theme_mode:next})}).catch(()=>{});
  }
 
  async function save(event:React.FormEvent<HTMLFormElement>){
