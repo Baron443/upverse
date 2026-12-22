@@ -1,4 +1,4 @@
-name: OmniVerse CI
+name: UlimVerse CI
 
 on:
   pull_request:
