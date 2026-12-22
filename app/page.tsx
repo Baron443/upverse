@@ -27,9 +27,9 @@ export default function HomePage() {
           </div>
         </section>
         <section className="wrap home-section">
-          <div className="eyebrow">POURQUOI DimensionVerse ?</div>
+          <div className="eyebrow">POURQUOI OmniVerse ?</div>
           <h2>Plus qu'un site. Un terrain d'exploration.</h2>
-          <p className="muted">DimensionVerse rassemble ce qui nous divertit, ce qui nous intrigue et ce qui nous fait grandir.</p>
+          <p className="muted">OmniVerse rassemble ce qui nous divertit, ce qui nous intrigue et ce qui nous fait grandir.</p>
           <div className="home-intro-grid">
             <article className="home-info"><div className="info-icon">✦</div><h3>Divertissement intelligent</h3><p>Des univers inspirés de la culture pop, de la musique, du sport et des passions du quotidien.</p></article>
             <article className="home-info"><div className="info-icon">◎</div><h3>Apprentissage accessible</h3><p>Des explications, des découvertes et des formats variés pour apprendre naturellement.</p></article>
@@ -37,13 +37,13 @@ export default function HomePage() {
           </div>
         </section>
         <section className="wrap home-section">
-          <div className="eyebrow">DÉCOUVRE DimensionVerse</div>
+          <div className="eyebrow">DÉCOUVRE OmniVerse</div>
           <h2>Choisis ton prochain univers.</h2>
           <p className="muted">Manga / Anime, musique, sport, technologie, culture pop et bien plus.</p>
-          <Link className="read" href="/auth?mode=signup">Rejoindre DimensionVerse ↗</Link>
+          <Link className="read" href="/auth?mode=signup">Rejoindre OmniVerse ↗</Link>
         </section>
       </main>
-      <footer><div className="wrap">© 2026 DimensionVerse — Entertain · Learn · Evolve · <Link href="/vision">Snipling Mentality</Link></div></footer>
+      <footer><div className="wrap">© 2026 OmniVerse — Entertain · Learn · Evolve · <Link href="/vision">Snipling Mentality</Link></div></footer>
     </>
   );
 }
