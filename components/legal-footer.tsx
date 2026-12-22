@@ -8,7 +8,7 @@ export default function LegalFooter() {
         <Link href="/terms">Conditions d'utilisation</Link>
         <Link href="/data-deletion">Suppression des données</Link>
       </nav>
-      <span>© 2026 OmniVerse</span>
+      <span>© 2026 UlimVerse</span>
     </footer>
   );
 }
