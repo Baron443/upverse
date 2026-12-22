@@ -78,7 +78,7 @@ async function refreshProfile() {
     }
   } catch (error) {
     profileComplete = false;
-    console.error("UPVERSE profile:", error);
+    console.error("OmniVerse profile:", error);
     showPanel("profileSetup");
     updateNav("Finaliser");
     status("Compte connecté, mais profil non chargé. Réessaie.", true);
@@ -142,7 +142,7 @@ $("#emailForm").addEventListener("submit", async (event) => {
     if (emailMode === "signup") {
       await handleAuthResult(
         await supabase.auth.signUp({ email, password, options: { emailRedirectTo: redirectUrl() } }),
-        "Compte créé. Consulte ton e-mail pour confirmer l'adresse, puis reviens sur UPVERSE."
+        "Compte créé. Consulte ton e-mail pour confirmer l'adresse, puis reviens sur OmniVerse."
       );
     } else {
       await handleAuthResult(await supabase.auth.signInWithPassword({ email, password }), "Connexion effectuée.");
