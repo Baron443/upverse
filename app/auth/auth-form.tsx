@@ -106,7 +106,7 @@ export default function AuthForm({ initialMode, initialError }: { initialMode: M
   return (
     <main className="auth-shell">
       <section className="auth-card">
-        <a className="brand" href="/">UP<span>VERSE</span></a>
+        <Link className="brand" href="/">Omni<span>Verse</span></Link>
         <div className="eyebrow" style={{marginTop:22}}>ENTERTAIN · LEARN · EVOLVE</div>
         <h1>{mode === "signup" ? "Rejoins ton univers." : "Heureux de te revoir."}</h1>
         <p className="muted">{mode === "signup" ? "Crée ton compte OmniVerse en quelques instants." : "Connecte-toi pour retrouver ton espace personnel."}</p>
