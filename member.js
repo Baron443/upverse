@@ -47,7 +47,7 @@ function flushActivity(){
  void supabase.from("member_activity_sessions").upsert(session,{onConflict:"user_id,session_key"}).then(({error})=>{if(error)console.warn("UlimVerse activity tracking:",error.message);});
 }
 const activityTimer=window.setInterval(flushActivity,30000);
-document.addEventListener("visibilitychange",()=>{lastActivityTick=Date.now();flushActivity();});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flushActivity();else lastActivityTick=Date.now();});
 window.addEventListener("pagehide",()=>{flushActivity();window.clearInterval(activityTimer);});
 function recordContentEvent(contentId,categorySlug,eventType){
  if(!contentId||!["impression","open","save","dismiss","share","complete"].includes(eventType))return;
@@ -85,15 +85,13 @@ if(page==="home"){
 }
 if(page==="dashboard"){
  const status=$("#dashboardStatus"),blur=$("#glassBlur"),blurLabel=$("#glassBlurValue"),classic=$("#dashboardClassic"),ninja=$("#dashboardNinja"),modeButtons=document.querySelectorAll("[data-dashboard-mode]");
- const [pref,activity,quiz,challenge,lesson,posts,events,favorites]=await Promise.all([
+ const [pref,activity,quiz,challenge,lesson,posts]=await Promise.all([
   supabase.from("member_preferences").select("dashboard_view,background_blur,interest_slugs").eq("user_id",user.id).maybeSingle(),
   supabase.from("member_activity_sessions").select("category_slug,seconds_spent,started_at").eq("user_id",user.id),
   supabase.from("quiz_attempts").select("id").eq("user_id",user.id),
   supabase.from("user_challenges").select("challenge_id,status").eq("user_id",user.id).eq("status","completed"),
   supabase.from("lesson_progress").select("lesson_id").eq("user_id",user.id).not("completed_at","is",null),
-  supabase.from("community_posts").select("id").eq("author_id",user.id).eq("status","published"),
-  supabase.from("member_content_events").select("category_slug,event_type").eq("user_id",user.id),
-  supabase.from("favorites").select("contents(categories(slug))").eq("user_id",user.id)
+  supabase.from("community_posts").select("id").eq("author_id",user.id).eq("status","published")
  ]);
  const interests=pref.data?.interest_slugs||[];
  const sessions=activity.data||[];
@@ -119,8 +117,8 @@ if(page==="dashboard"){
  const names=labels.map((x,i)=>'<text x="'+(150+Math.cos(angle(i))*132)+'" y="'+(150+Math.sin(angle(i))*132)+'" text-anchor="middle" dominant-baseline="middle" class="radar-label">'+x+'</text>').join("");
  $("#ninjaRadar").innerHTML='<svg viewBox="0 0 300 300" role="img" aria-label="Profil Ninja, indicateurs d’activité">'+grid+axes+polygon+names+'</svg>';
  $("#ninjaMetrics").innerHTML=labels.map((x,i)=>'<div class="ninja-metric"><span>'+x+'</span><strong>'+weights[i]+'/100</strong><small>Indicateur basé sur l’activité</small></div>').join("");
- const setMode=m=>{classic.hidden=m!=="classic";ninja.hidden=m!=="ninja";modeButtons.forEach(b=>b.classList.toggle("active",b.dataset.dashboardMode===m));void savePreferences({dashboard_view:m});};
- modeButtons.forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.dashboardMode)));setMode(mode);
+ const setMode=(m,persist=true)=>{classic.hidden=m!=="classic";ninja.hidden=m!=="ninja";modeButtons.forEach(b=>b.classList.toggle("active",b.dataset.dashboardMode===m));if(persist)void savePreferences({dashboard_view:m});};
+ modeButtons.forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.dashboardMode,true)));setMode(mode,false);
  async function savePreferences(values){status.textContent="Enregistrement…";const {error}=await supabase.from("member_preferences").upsert({user_id:user.id,...values});status.textContent=error?"Échec de sauvegarde":"Préférences enregistrées";if(error)console.warn(error);}
  blur.addEventListener("input",()=>{const n=Number(blur.value);document.documentElement.style.setProperty("--glass-blur",n+"px");localStorage.setItem("ulimverse-glass-blur",String(n));blurLabel.textContent=n+" px";clearTimeout(window.__uvBlurTimer);window.__uvBlurTimer=setTimeout(()=>savePreferences({background_blur:n}),300);});
  $("#interestChoices").addEventListener("change",e=>{const box=e.target.closest("input[type=checkbox]");if(!box)return;const next=[...$("#interestChoices").querySelectorAll("input:checked")].map(x=>x.value);void savePreferences({interest_slugs:next});});
