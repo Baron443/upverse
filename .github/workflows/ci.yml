@@ -24,7 +24,7 @@ jobs:
       - name: ESLint
         run: npm run lint
       - name: Static JavaScript syntax
-        run: node --check member.js && node --check auth.js && node --check supabase.js
+        run: node --check member.js && node --check auth.js && node --check newsletter.js && node --check supabase.js
       - name: Static site brand and dashboard checks
         run: |
           ! grep -E 'UPVERSE|Upverse|upverse|OmniVerse|DimensionVerse' index.html app.html explore.html topic.html vision.html profile.html privacy-policy.html terms.html data-deletion.html member.js member.css auth.js supabase.js
