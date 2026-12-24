@@ -61,7 +61,7 @@ function categoryCard(c){
   sport:[["Cristiano Ronaldo","Cristiano_Ronaldo_entrenando.jpg"],["Lionel Messi","Lionel_messi.jpg"],["Lamine Yamal","Lamine_Yamal_in_2025_(cropped).jpg"]],
   mindset:[["Michael Jordan","MichaelJordan.jpg"],["Kobe Bryant","Kobe_Bryant1.jpg"]],
   science:[["Albert Einstein","Albert_Einstein_1921.jpg"]],
-  musique:[["Tiakola","TiakolaConcert.jpg"],["Kalash Criminel","Kalash_Criminel_en_2023.png"],["Gazo","Gazo_2023.jpg"]]
+  musique:[["Tiakola","TiakolaConcert.jpg"],["Kalash Criminel","Kalash_Criminel_en_2023.png"],["Gazo","Gazo_2023.jpg"]],\n  "culture-pop":[["Colisée de Rome","ColloseumRome.jpg"]]
  };
  const photos=photoSets[c.slug]||[];
  const photoStrip=photos.length?'<div class="visual-people">'+photos.map(([name,file])=>'<a href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file)+'" target="_blank" rel="noopener noreferrer" title="Photo de '+escapeHTML(name)+' — Wikimedia Commons"><img loading="lazy" alt="'+escapeHTML(name)+'" src="https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file)+'"><span>'+escapeHTML(name)+'</span></a>').join("")+'</div>':"";
