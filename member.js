@@ -180,6 +180,7 @@ if(page==="topic"){
  }
 }
 if(page==="profile"){
+ initAppearanceSettings(appearancePrefs||{});
  $("#profileDisplayName").value=profile.display_name||"";
  $("#profileUsername").value=profile.username;
  const preview=$("#profilePhotoPreview");
