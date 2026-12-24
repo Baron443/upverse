@@ -3,7 +3,7 @@ import { supabase } from "./supabase.js";
 const page=document.body.dataset.page;
 const $=s=>document.querySelector(s);
 const escapeHTML=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const themeNames={"culture-pop":"Culture pop","decouvertes":"Découvertes","informatique":"Informatique","lifestyle":"Lifestyle","manga":"Manga / Anime","mindset":"Mindset","musique":"Musique","science":"Science","sport":"Sport","tabou":"Tabou","technologie":"Technologie"};
+const themeNames={"culture-pop":"Culture pop","decouvertes":"Découvertes","informatique":"Informatique","lifestyle":"Lifestyle","manga":"Manga / Anime","mindset":"Mindset","musique":"Musique","science":"Science","sport":"Sport","tabou":"Tabou","technologie":"Technologie","business":"Business"};
 const artClass=s=>"art-"+(s||"default");
 const {data:sessionData}=await supabase.auth.getSession();
 if(!sessionData.session){window.location.replace("./");throw new Error("Authentification requise");}
@@ -21,11 +21,14 @@ supabase.auth.onAuthStateChange((_event,s)=>{if(!s)window.location.replace("./")
 const storedTheme=localStorage.getItem("ulimverse-theme")||"dark";
 document.documentElement.dataset.theme=storedTheme;
 function setTheme(mode,persist=false){document.documentElement.dataset.theme=mode;localStorage.setItem("ulimverse-theme",mode);document.querySelectorAll("[data-theme-choice]").forEach(b=>b.classList.toggle("active",b.dataset.themeChoice===mode));if(persist)void supabase.from("member_preferences").upsert({user_id:user.id,theme_mode:mode}).then(({error})=>{if(error)console.warn("UlimVerse appearance:",error.message);});}
+function applySitePreferences(p={}){document.documentElement.classList.toggle("glass-disabled",p.liquid_glass_enabled===false);document.documentElement.style.setProperty("--site-font",'"'+(p.font_family||"DM Sans")+'"');document.documentElement.style.setProperty("--site-accent",p.accent_color||"#9b72ff");document.documentElement.style.setProperty("--site-text",p.text_color||"var(--text)");}
+function initAppearanceSettings(p={}){const glass=$("#liquidGlassToggle"),font=$("#siteFont"),accent=$("#siteAccent"),textColor=$("#siteTextColor"),status=$("#appearanceStatus");if(!glass)return;glass.checked=p.liquid_glass_enabled!==false;font.value=p.font_family||"DM Sans";accent.value=p.accent_color||"#9b72ff";textColor.value=p.text_color||"#f4f2fb";applySitePreferences(p);const save=async()=>{const values={liquid_glass_enabled:glass.checked,font_family:font.value,accent_color:accent.value,text_color:textColor.value};applySitePreferences(values);status.textContent="Enregistrement…";const {error}=await supabase.from("member_preferences").upsert({user_id:user.id,...values,updated_at:new Date().toISOString()},{onConflict:"user_id"});status.textContent=error?"Apparence appliquée, synchronisation indisponible.":"Apparence enregistrée et synchronisée.";if(error)console.warn("UlimVerse appearance sync:",error.message);};[glass,font,accent,textColor].forEach(el=>el.addEventListener("change",save));$("#appearanceReset")?.addEventListener("click",async()=>{glass.checked=true;font.value="DM Sans";accent.value="#9b72ff";textColor.value="#f4f2fb";await save();});}
 const themeButtons=document.querySelectorAll("[data-theme-choice]");
 themeButtons.forEach(b=>b.addEventListener("click",()=>setTheme(b.dataset.themeChoice,true)));
 setTheme(storedTheme);
-const {data:appearancePrefs}=await supabase.from("member_preferences").select("theme_mode,background_blur").eq("user_id",user.id).maybeSingle();
+const {data:appearancePrefs}=await supabase.from("member_preferences").select("theme_mode,background_blur,liquid_glass_enabled,font_family,accent_color,text_color").eq("user_id",user.id).maybeSingle();
 if(appearancePrefs?.theme_mode==="light"||appearancePrefs?.theme_mode==="dark")setTheme(appearancePrefs.theme_mode);
+if(appearancePrefs){applySitePreferences(appearancePrefs);}
 if(Number.isInteger(appearancePrefs?.background_blur)){const savedBlur=Math.max(0,Math.min(32,appearancePrefs.background_blur));document.documentElement.style.setProperty("--glass-blur",savedBlur+"px");localStorage.setItem("ulimverse-glass-blur",String(savedBlur));}
 const localBlur=Number(localStorage.getItem("ulimverse-glass-blur"));if(Number.isFinite(localBlur)&&localBlur>=0&&localBlur<=32)document.documentElement.style.setProperty("--glass-blur",localBlur+"px");
 
@@ -56,7 +59,19 @@ function recordContentEvent(contentId,categorySlug,eventType){
 
 function categoryCard(c){
  const count=articles.filter(a=>a.categorySlug===c.slug).length;
- return '<a class="theme-card theme-'+escapeHTML(c.slug)+' '+artClass(c.slug)+'" href="./topic.html?category='+encodeURIComponent(c.slug)+'"><div class="theme-card-art" style="background-image:url(./assets/themes/'+encodeURIComponent(c.slug)+'.svg)"><span class="theme-card-label">'+escapeHTML(c.name)+'</span></div><div class="theme-card-body"><h3>'+escapeHTML(c.name)+'</h3><p>'+escapeHTML(c.description||"Un univers à découvrir.")+'</p><small>'+count+' contenu(s) · Explorer ↗</small></div></a>';
+ const photoSets={
+  business:[["Steve Jobs","Stevejobs.jpg"],["Jeff Bezos","Jeff_Bezos_(153327607).jpg"],["Elon Musk","Elon_Musk_(33377877458).jpg"],["Jack Ma","Jack_Ma_(292160777).jpg"]],
+  sport:[["Cristiano Ronaldo","Cristiano_Ronaldo_entrenando.jpg"],["Lionel Messi","Lionel_messi.jpg"],["Lamine Yamal","Lamine_Yamal_in_2025_(cropped).jpg"]],
+  mindset:[["Michael Jordan","MichaelJordan.jpg"],["Kobe Bryant","Kobe_Bryant1.jpg"]],
+  science:[["Albert Einstein","Albert_Einstein_1921.jpg"]],
+  musique:[["Tiakola","TiakolaConcert.jpg"],["Kalash Criminel","Kalash_Criminel_en_2023.png"],["Gazo","Gazo_2023.jpg"]],
+  "culture-pop":[["Colisée de Rome","ColloseumRome.jpg"]]
+ };
+ const photos=photoSets[c.slug]||[];
+ const photoStrip=photos.length?'<div class="visual-people">'+photos.map(([name,file])=>'<a href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file)+'" target="_blank" rel="noopener noreferrer" title="Photo de '+escapeHTML(name)+' — Wikimedia Commons"><img loading="lazy" alt="'+escapeHTML(name)+'" src="https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file)+'"><span>'+escapeHTML(name)+'</span></a>').join("")+'</div>':"";
+ const familiarNames={manga:"Naruto · Dragon Ball · Black Clover · One Piece",business:"Steve Jobs · Jeff Bezos · Elon Musk · Jack Ma",sport:"Cristiano · Messi · Yamal",mindset:"Michael Jordan · Kobe Bryant",musique:"Tiakola · Kalash Criminel · Gazo · Ninho · Himra",science:"Albert Einstein · laboratoire","culture-pop":"Jaden Smith · Colisée de Rome",technologie:"Satellites · géants de la tech",informatique:"Ordinateurs · systèmes · code",lifestyle:"Stars · routines · inspiration"};
+ const names=c.slug==="business"?"":(familiarNames[c.slug]||"");
+ return '<a class="theme-card theme-'+escapeHTML(c.slug)+' '+artClass(c.slug)+'" href="./topic.html?category='+encodeURIComponent(c.slug)+'"><div class="theme-card-art" style="background-image:url(./assets/themes/'+encodeURIComponent(c.slug)+'.svg)"><span class="theme-card-label">'+escapeHTML(c.name)+'</span>'+photoStrip+(names?'<small class="visual-names">'+escapeHTML(names)+'</small>':"")+'</div><div class="theme-card-body"><h3>'+escapeHTML(c.name)+'</h3><p>'+escapeHTML(c.description||"Un univers à découvrir.")+'</p><small>'+count+' contenu(s) · Explorer ↗</small></div></a>';
 }
 if(page==="explore"){
  const target=$("#allCategories");const list=(cats||[]).filter(c=>c.slug!=="snipling-mentality");
@@ -134,17 +149,17 @@ if(page==="vision"){
    const trigger=e.target.closest("[data-law]");if(!trigger)return;
    const law=laws.find(x=>x.slug===trigger.dataset.law);if(!law)return;
    const t=Array.isArray(law.content_translations)?law.content_translations[0]:law.content_translations;
-   const modal=$("#articleModal"),body=$("#articleBody"),examples=(t.body||[]).find(x=>x.type==="practical_examples");
+   const modal=$("#articleModal"),body=$("#articleBody");let blocks=t.body||[];if(typeof blocks==="string"){try{blocks=JSON.parse(blocks);}catch{blocks=[];}}if(!Array.isArray(blocks))blocks=[];const examples=blocks.find(x=>x.type==="practical_examples");
    $("#articleMeta").textContent="SNIPLING MENTALITY · "+trigger.querySelector("small").textContent;
    $("#articleTitle").textContent=t.title;
    body.replaceChildren();
-   (t.body||[]).filter(x=>x.type==="paragraph").forEach(x=>{const p=document.createElement("p");p.textContent=x.text||"";body.appendChild(p);});
-   if(examples?.examples?.length){
+   blocks.filter(x=>x.type==="paragraph").forEach(x=>{const p=document.createElement("p");p.textContent=x.text||"";body.appendChild(p);});
+   if(Array.isArray(examples?.examples)&&examples.examples.length===5){
     const heading=document.createElement("h3");heading.className="law-examples-heading";heading.textContent=examples.heading||"5 exemples d’application pratique";body.appendChild(heading);
     const list=document.createElement("ol");list.className="law-examples-list";
     examples.examples.forEach(item=>{const li=document.createElement("li"),strong=document.createElement("strong"),p=document.createElement("p");strong.textContent=item[0]||"Application";p.textContent=item[1]||"";li.append(strong,p);list.appendChild(li);});
     body.appendChild(list);
-   }else{const p=document.createElement("p");p.textContent="Les exemples pratiques seront bientôt disponibles.";body.appendChild(p);}
+   }else{const p=document.createElement("p");p.className="law-examples-error";p.textContent="Les 5 exemples ne sont pas disponibles dans cette fiche. Signale ce contenu à l’équipe UlimVerse.";body.appendChild(p);}
    modal.classList.add("open");document.body.style.overflow="hidden";
   });
  }
@@ -165,6 +180,7 @@ if(page==="topic"){
  }
 }
 if(page==="profile"){
+ initAppearanceSettings(appearancePrefs||{});
  $("#profileDisplayName").value=profile.display_name||"";
  $("#profileUsername").value=profile.username;
  const preview=$("#profilePhotoPreview");
