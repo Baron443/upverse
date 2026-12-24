@@ -122,3 +122,16 @@ header{background:rgba(10,9,18,.46)!important;backdrop-filter:blur(32px) saturat
 @media(max-width:700px){.newsletter{grid-template-columns:1fr;margin:24px 14px;padding:20px}.newsletter-fields{flex-direction:column}.newsletter-fields button{width:100%}.profile-photo-wrap{flex-direction:row!important;align-items:center!important}.photo-actions{flex:1}.home-orb{animation-duration:12s}}
 @media(max-width:560px){header{backdrop-filter:blur(25px) saturate(190%)!important;-webkit-backdrop-filter:blur(25px) saturate(190%)!important}.glass-surface,.dashboard-stat,.dashboard-panel,.glass-control,.feed-glass,.profile-card,.settings-card,.home-info,.tile,.article,.auth-panel,.theme-card,.home-stat,.latest-item{backdrop-filter:blur(25px) saturate(180%)!important;-webkit-backdrop-filter:blur(25px) saturate(180%)!important}}
 @media(prefers-reduced-motion:reduce){body:before,body:after,.home-orb{animation:none!important}*{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Snipling Mentality: interactive law cards and example sheet */
+.law-trigger{display:block;width:100%;height:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.law-trigger h3{margin:.65rem 0}
+.law-cta{display:inline-flex;margin-top:.7rem;color:var(--accent,#ffad70);font-size:.88rem;font-weight:700}
+.law-trigger:focus-visible{outline:2px solid var(--accent,#ffad70);outline-offset:5px;border-radius:12px}
+.law-examples-heading{margin:1.8rem 0 1rem;font-family:var(--heading-font,'Space Grotesk',sans-serif)}
+.law-examples-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;padding-left:1.35rem}
+.law-examples-list li{padding:1rem;border:1px solid var(--glass-border,rgba(255,255,255,.14));border-radius:16px;background:rgba(255,255,255,.045)}
+.law-examples-list li strong{display:block;color:var(--accent,#ffad70);margin-bottom:.45rem}
+.law-examples-list li p{margin:0;line-height:1.6}
+@media(max-width:640px){.law-examples-list{grid-template-columns:1fr}.law-trigger{min-height:100%}}

@@ -125,10 +125,29 @@ if(page==="dashboard"){
 }
 
 if(page==="vision"){
- const {data:laws,error}=await supabase.from("contents").select("slug,created_at,content_translations!inner(title,summary,body,language_code,status)").eq("content_type","snipling_law").eq("status","published").eq("content_translations.status","published").eq("content_translations.language_code","fr").order("created_at");
+ const {data:laws,error}=await supabase.from("contents").select("id,slug,created_at,content_translations!inner(title,summary,body,language_code,status)").eq("content_type","snipling_law").eq("status","published").eq("content_translations.status","published").eq("content_translations.language_code","fr").order("created_at");
  const grid=$("#lawsGrid");
  if(error||!laws?.length)grid.innerHTML='<div class="empty">Les lois ne sont pas disponibles pour le moment.</div>';
- else grid.innerHTML=laws.map((r,i)=>{const t=Array.isArray(r.content_translations)?r.content_translations[0]:r.content_translations;return '<article class="law-card"><small>LOI '+String(i+1).padStart(2,"0")+'</small><h3>'+escapeHTML(t.title)+'</h3><p>'+escapeHTML(t.summary)+'</p>'+((t.body||[]).map(b=>'<p>'+escapeHTML(b.text||"")+'</p>').join(""))+'</article>';}).join("");
+ else{
+  grid.innerHTML=laws.map((r,i)=>{const t=Array.isArray(r.content_translations)?r.content_translations[0]:r.content_translations;return '<article class="law-card"><button class="law-trigger" type="button" data-law="'+escapeHTML(r.slug)+'"><small>LOI '+String(i+1).padStart(2,"0")+'</small><h3>'+escapeHTML(t.title)+'</h3><p>'+escapeHTML(t.summary)+'</p><span class="law-cta">Découvrir les 5 applications pratiques ↗</span></button></article>';}).join("");
+  grid.addEventListener("click",e=>{
+   const trigger=e.target.closest("[data-law]");if(!trigger)return;
+   const law=laws.find(x=>x.slug===trigger.dataset.law);if(!law)return;
+   const t=Array.isArray(law.content_translations)?law.content_translations[0]:law.content_translations;
+   const modal=$("#articleModal"),body=$("#articleBody"),examples=(t.body||[]).find(x=>x.type==="practical_examples");
+   $("#articleMeta").textContent="SNIPLING MENTALITY · "+trigger.querySelector("small").textContent;
+   $("#articleTitle").textContent=t.title;
+   body.replaceChildren();
+   (t.body||[]).filter(x=>x.type==="paragraph").forEach(x=>{const p=document.createElement("p");p.textContent=x.text||"";body.appendChild(p);});
+   if(examples?.examples?.length){
+    const heading=document.createElement("h3");heading.className="law-examples-heading";heading.textContent=examples.heading||"5 exemples d’application pratique";body.appendChild(heading);
+    const list=document.createElement("ol");list.className="law-examples-list";
+    examples.examples.forEach(item=>{const li=document.createElement("li"),strong=document.createElement("strong"),p=document.createElement("p");strong.textContent=item[0]||"Application";p.textContent=item[1]||"";li.append(strong,p);list.appendChild(li);});
+    body.appendChild(list);
+   }else{const p=document.createElement("p");p.textContent="Les exemples pratiques seront bientôt disponibles.";body.appendChild(p);}
+   modal.classList.add("open");document.body.style.overflow="hidden";
+  });
+ }
 }
 let current=null;
 const modal=$("#articleModal");
