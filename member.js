@@ -62,14 +62,14 @@ function categoryCard(c){
  const photoSets={
   business:[["Steve Jobs","Stevejobs.jpg"],["Jeff Bezos","Jeff_Bezos_(153327607).jpg"],["Elon Musk","Elon_Musk_(33377877458).jpg"],["Jack Ma","Jack_Ma_(292160777).jpg"]],
   sport:[["Cristiano Ronaldo","Cristiano_Ronaldo_entrenando.jpg"],["Lionel Messi","Lionel_messi.jpg"],["Lamine Yamal","Lamine_Yamal_in_2025_(cropped).jpg"]],
-  mindset:[["Michael Jordan","MichaelJordan.jpg"],["Kobe Bryant","Kobe_Bryant1.jpg"]],
+  mindset:[["Michael Jordan","MichaelJordan.jpg"],["Kobe Bryant","Kobe_Bryant1.jpg"],["David Goggins","David_Goggins.jpg"]],
   science:[["Albert Einstein","Albert_Einstein_1921.jpg"]],
-  musique:[["Tiakola","TiakolaConcert.jpg"],["Kalash Criminel","Kalash_Criminel_en_2023.png"],["Gazo","Gazo_2023.jpg"]],
-  "culture-pop":[["Colisée de Rome","ColloseumRome.jpg"]]
+  musique:[["Tiakola","Tiakola.jpg"],["Kalash Criminel","Kalash_Criminel.jpg"],["Gazo","Gazo.jpg"],["Ninho","Ninho.jpg"],["Himra","Himra.jpg"]],
+  "culture-pop":[["Drake","Drake_(musician).jpg"],["Tupac","Tupac_Amaru_Shakur.jpg"],["XXXTentacion","XXXTentacion.jpg"]],manga:[["Naruto","Naruto_Uzumaki.jpg"],["Black Clover","Black_Clover.jpg"]],tabou:[["Éducation sexuelle","Human_reproductive_system_en.svg"]],decouvertes:[["Pyramides d’Égypte","Pyramids_of_Giza.jpg"],["Colisée de Rome","Colosseum_in_Rome.jpg"]]
  };
  const photos=photoSets[c.slug]||[];
  const photoStrip=photos.length?'<div class="visual-people">'+photos.map(([name,file])=>'<a href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file)+'" target="_blank" rel="noopener noreferrer" title="Photo de '+escapeHTML(name)+' — Wikimedia Commons"><img loading="lazy" alt="'+escapeHTML(name)+'" src="https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file)+'"><span>'+escapeHTML(name)+'</span></a>').join("")+'</div>':"";
- const familiarNames={manga:"Naruto · Dragon Ball · Black Clover · One Piece",business:"Steve Jobs · Jeff Bezos · Elon Musk · Jack Ma",sport:"Cristiano · Messi · Yamal",mindset:"Michael Jordan · Kobe Bryant",musique:"Tiakola · Kalash Criminel · Gazo · Ninho · Himra",science:"Albert Einstein · laboratoire","culture-pop":"Jaden Smith · Colisée de Rome",technologie:"Satellites · géants de la tech",informatique:"Ordinateurs · systèmes · code",lifestyle:"Stars · routines · inspiration"};
+ const familiarNames={manga:"Naruto · Dragon Ball · Black Clover · One Piece",business:"Steve Jobs · Jeff Bezos · Elon Musk · Jack Ma",sport:"Cristiano Ronaldo · Lionel Messi · Lamine Yamal",mindset:"Michael Jordan · Kobe Bryant · David Goggins",musique:"Tiakola · Kalash Criminel · Gazo · Ninho · Himra",science:"Albert Einstein · laboratoire","culture-pop":"Drake · Tupac · XXXTentacion",decouvertes:"Pyramides · Colisée · monuments",manga:"Naruto · Black Clover · One Piece · Dragon Ball",tabou:"Corps · santé · relations · prévention",technologie:"Satellites · géants de la tech",informatique:"Ordinateurs · systèmes · code",lifestyle:"Stars · routines · inspiration"};
  const names=c.slug==="business"?"":(familiarNames[c.slug]||"");
  return '<a class="theme-card theme-'+escapeHTML(c.slug)+' '+artClass(c.slug)+'" href="./topic.html?category='+encodeURIComponent(c.slug)+'"><div class="theme-card-art" style="background-image:url(./assets/themes/'+encodeURIComponent(c.slug)+'.svg)"><span class="theme-card-label">'+escapeHTML(c.name)+'</span>'+photoStrip+(names?'<small class="visual-names">'+escapeHTML(names)+'</small>':"")+'</div><div class="theme-card-body"><h3>'+escapeHTML(c.name)+'</h3><p>'+escapeHTML(c.description||"Un univers à découvrir.")+'</p><small>'+count+' contenu(s) · Explorer ↗</small></div></a>';
 }
@@ -78,9 +78,7 @@ if(page==="explore"){
  if(target)target.innerHTML=list.map(categoryCard).join("")||'<div class="empty">Aucun univers disponible.</div>';
 }
 if(page==="home"){
- const count=articles.length;
- $("#homeArticleCount").textContent=count+" contenus disponibles";
- $("#homeThemeCount").textContent=(cats||[]).filter(c=>c.slug!=="snipling-mentality").length+" univers à explorer";
+ 
  const [prefs,activity,events,favorites,dismissed]=await Promise.all([
   supabase.from("member_preferences").select("interest_slugs").eq("user_id",user.id).maybeSingle(),
   supabase.from("member_activity_sessions").select("category_slug,seconds_spent").eq("user_id",user.id),
@@ -99,7 +97,7 @@ if(page==="home"){
  target.addEventListener("click",async e=>{const save=e.target.closest("[data-save-article]");const hide=e.target.closest("[data-dismiss-article]");if(save){save.disabled=true;const id=save.dataset.saveArticle,slug=save.dataset.category;const {error}=await supabase.from("favorites").upsert({user_id:user.id,content_id:id},{onConflict:"user_id,content_id",ignoreDuplicates:true});if(!error){recordContentEvent(id,slug,"save");save.textContent="Enregistré ✓";}else{save.disabled=false;save.textContent="Erreur";}}if(hide){const id=hide.dataset.dismissArticle,slug=hide.dataset.category;recordContentEvent(id,slug,"dismiss");hide.closest(".latest-item").remove();}});
 }
 if(page==="dashboard"){
- const status=$("#dashboardStatus"),blur=$("#glassBlur"),blurLabel=$("#glassBlurValue"),classic=$("#dashboardClassic"),ninja=$("#dashboardNinja"),modeButtons=document.querySelectorAll("[data-dashboard-mode]");
+ const status=$("#dashboardStatus"),blur=$("#glassBlur"),blurLabel=$("#glassBlurValue"),classic=$("#dashboardClassic"),ninja=$("#dashboardNinja"),curve=$("#dashboardCurve"),diagram=$("#dashboardDiagram"),modeButtons=document.querySelectorAll("[data-dashboard-mode]");
  const [pref,activity,quiz,challenge,lesson,posts]=await Promise.all([
   supabase.from("member_preferences").select("dashboard_view,background_blur,interest_slugs").eq("user_id",user.id).maybeSingle(),
   supabase.from("member_activity_sessions").select("category_slug,seconds_spent,started_at").eq("user_id",user.id),
@@ -114,7 +112,7 @@ if(page==="dashboard"){
  sessions.forEach(x=>{if(x.category_slug)secondsByCategory.set(x.category_slug,(secondsByCategory.get(x.category_slug)||0)+x.seconds_spent);if(x.started_at)activeDays.add(new Date(x.started_at).toISOString().slice(0,10));});
  const totalSeconds=sessions.reduce((s,x)=>s+x.seconds_spent,0);
  const categoryStats=[...(secondsByCategory.entries())].map(([slug,seconds])=>({slug,name:cats.find(c=>c.slug===slug)?.name||slug,seconds})).sort((a,b)=>b.seconds-a.seconds);
- const mode=pref.data?.dashboard_view==="ninja"?"ninja":"classic";
+ const mode=["classic","ninja","curve","diagram"].includes(pref.data?.dashboard_view)?pref.data.dashboard_view:"classic";
  const blurValue=Math.max(0,Math.min(32,Number(pref.data?.background_blur??18)));
  document.documentElement.style.setProperty("--glass-blur",blurValue+"px");localStorage.setItem("ulimverse-glass-blur",String(blurValue));blur.value=blurValue;blurLabel.textContent=blurValue+" px";
  $("#dashTotalTime").textContent=Math.floor(totalSeconds/3600)+" h "+Math.floor((totalSeconds%3600)/60)+" min";
@@ -132,7 +130,7 @@ if(page==="dashboard"){
  const names=labels.map((x,i)=>'<text x="'+(150+Math.cos(angle(i))*132)+'" y="'+(150+Math.sin(angle(i))*132)+'" text-anchor="middle" dominant-baseline="middle" class="radar-label">'+x+'</text>').join("");
  $("#ninjaRadar").innerHTML='<svg viewBox="0 0 300 300" role="img" aria-label="Profil Ninja, indicateurs d’activité">'+grid+axes+polygon+names+'</svg>';
  $("#ninjaMetrics").innerHTML=labels.map((x,i)=>'<div class="ninja-metric"><span>'+x+'</span><strong>'+weights[i]+'/100</strong><small>Indicateur basé sur l’activité</small></div>').join("");
- const setMode=(m,persist=true)=>{classic.hidden=m!=="classic";ninja.hidden=m!=="ninja";modeButtons.forEach(b=>b.classList.toggle("active",b.dataset.dashboardMode===m));if(persist)void savePreferences({dashboard_view:m});};
+ const setMode=(m,persist=true)=>{classic.hidden=m!=="classic";ninja.hidden=m!=="ninja";curve.hidden=m!=="curve";diagram.hidden=m!=="diagram";modeButtons.forEach(b=>b.classList.toggle("active",b.dataset.dashboardMode===m));if(persist)void savePreferences({dashboard_view:m});};
  modeButtons.forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.dashboardMode,true)));setMode(mode,false);
  async function savePreferences(values){status.textContent="Enregistrement…";const {error}=await supabase.from("member_preferences").upsert({user_id:user.id,...values});status.textContent=error?"Échec de sauvegarde":"Préférences enregistrées";if(error)console.warn(error);}
  blur.addEventListener("input",()=>{const n=Number(blur.value);document.documentElement.style.setProperty("--glass-blur",n+"px");localStorage.setItem("ulimverse-glass-blur",String(n));blurLabel.textContent=n+" px";clearTimeout(window.__uvBlurTimer);window.__uvBlurTimer=setTimeout(()=>savePreferences({background_blur:n}),300);});
