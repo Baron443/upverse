@@ -31,7 +31,9 @@ export default async function DashboardPage() {
   const days = new Set<string>();
   for (const item of activity) {
     if (item.category_slug) grouped.set(item.category_slug, (grouped.get(item.category_slug) || 0) + item.seconds_spent);
-    const day = new Date(item.started_at).toISOString().slice(0, 10);\n    days.add(day);\n    daily.set(day, (daily.get(day) || 0) + item.seconds_spent);
+    const day = new Date(item.started_at).toISOString().slice(0, 10);
+    days.add(day);
+    daily.set(day, (daily.get(day) || 0) + item.seconds_spent);
   }
   const categoryStats = [...grouped.entries()]
     .map(([slug, seconds]) => ({ slug, name: categoryNames.get(slug) || slug, minutes: Math.round(seconds / 60) }))
