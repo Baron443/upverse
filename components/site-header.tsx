@@ -16,9 +16,9 @@ export default async function SiteHeader() {
       <div className="wrap site-nav">
         <Link className="brand" href={user ? "/app" : "/"}>Uli<span>mVerse</span></Link>
         <nav className="site-nav-links" aria-label="Navigation principale">
-          <Link href="/app">Accueil</Link>
-          <Link href="/explore">Explorer</Link>
-          <Link href="/vision">Notre vision</Link>{user && <Link href="/dashboard">Mon évolution</Link>}
+          <Link className="nav-icon-link" href="/app" aria-label="Accueil"><span aria-hidden="true">⌂</span><span>Accueil</span></Link>
+          <Link className="nav-icon-link" href="/explore" aria-label="Explorer"><span aria-hidden="true">▱</span><span>Explorer</span></Link>
+          <Link className="nav-icon-link" href="/vision" aria-label="Notre vision"><span aria-hidden="true">𓂀</span><span>Notre vision</span></Link>{user && <Link className="nav-icon-link" href="/dashboard" aria-label="Mon évolution"><span aria-hidden="true">▥</span><span>Mon évolution</span></Link>}
         </nav>
         {user && profile?.username ? (
           <Link className="profile-link" href="/profile" aria-label="Ouvrir mon profil">
