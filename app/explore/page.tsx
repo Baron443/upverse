@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Explorer" };
 
-type Category = { id: string; slug: string; name: string; description: string | null };
+type Category = { id: string; slug: string; name: string; description: string | null };\n\nconst featured: Record<string, { name: string; file: string }[]> = {\n  mindset: [{ name: "Michael Jordan", file: "MichaelJordan.jpg" }, { name: "Kobe Bryant", file: "Kobe_Bryant1.jpg" }, { name: "David Goggins", file: "DavidGogginsMay08.jpg" }],\n  musique: [{ name: "Kalash Criminel", file: "Kalash_Criminel_en_2023.png" }, { name: "Tiakola", file: "Tiakola.jpg" }, { name: "Gazo", file: "Gazo.jpg" }, { name: "Ninho", file: "Ninho.jpg" }, { name: "Himra", file: "Himra.jpg" }],\n  "culture-pop": [{ name: "Drake", file: "Drake.png" }, { name: "Tupac", file: "Tupac_xxx.jpg" }, { name: "XXXTentacion", file: "XXXTentacion.jpg" }],\n  manga: [{ name: "Naruto", file: "Naruto_Uzumaki.jpg" }, { name: "Black Clover", file: "Black_Clover.jpg" }],\n  decouvertes: [{ name: "Pyramides", file: "Pyramids_of_Giza.jpg" }, { name: "Colisée", file: "Colosseumul.jpg" }],\n  science: [{ name: "Albert Einstein", file: "Albert_Einstein_1921.jpg" }],\n  sport: [{ name: "Cristiano Ronaldo", file: "Cristiano_Ronaldo_entrenando.jpg" }, { name: "Lionel Messi", file: "Lionel_messi.jpg" }, { name: "Lamine Yamal", file: "Lamine_Yamal_in_2025_(cropped).jpg" }],\n  tabou: [{ name: "Éducation sexuelle", file: "Human_reproductive_system_en.svg" }]\n};
 
 export default async function ExplorePage() {
   const supabase = await createClient();
@@ -14,7 +14,7 @@ export default async function ExplorePage() {
     <main><section className="explore-intro"><div className="wrap"><div className="eyebrow">TON TERRAIN DE JEU</div><h1>Quel univers vas-tu explorer ?</h1><p className="muted">Chaque thème a sa propre ambiance, ses contenus et ses découvertes. Ici, tu choisis ton prochain monde.</p></div></section>
       <section className="section wrap"><div className="tiles">
         {((categories || []) as Category[]).filter(c => c.slug !== "snipling-mentality").map(c =><Link className={"theme-card theme-"+c.slug} href={"/topic/"+c.slug} key={c.id}>
-          <div className="theme-card-art" style={{backgroundImage:"url(/assets/themes/"+encodeURIComponent(c.slug)+".svg)"}}><span className="theme-card-label">{c.name}</span></div>
+          <div className="theme-card-art" style={{backgroundImage:"url(/assets/themes/"+encodeURIComponent(c.slug)+".svg)"}}><span className="theme-card-label">{c.name}</span>{featured[c.slug] && <div className="visual-people">{featured[c.slug].map(person=><a key={person.name} href={"https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(person.file)} target="_blank" rel="noopener noreferrer" title={"Portrait / illustration : "+person.name+" — Wikimedia Commons"}><span className="mini-person" style={{backgroundImage:"url(https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(person.file)+")"}}/><span>{person.name}</span></a>)}</div>}</div>
           <div className="theme-card-body"><h3>{c.name}</h3><p>{c.description||"Un univers à découvrir."}</p><small>Explorer ↗</small></div>
         </Link>)}
       </div>{error&&<p className="muted">Les univers ne sont pas disponibles pour le moment.</p>}</section></main>
