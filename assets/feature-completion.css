@@ -29,3 +29,13 @@
 @keyframes universeFloat{50%{transform:translateY(-5px)}}
 @media(max-width:760px){.nav-icon-link{gap:3px;flex-direction:column;font-size:10px}.nav-icon-link>span:first-child{font-size:18px}.navlinks{display:flex;gap:9px}.nav{height:auto;min-height:70px;flex-wrap:wrap;padding:8px 0}.navlinks{order:3;width:100%;justify-content:space-around}.profile-link{margin-left:auto}.home-art .atom-visual{width:290px;height:290px}.home-art .nucleus{width:108px;height:108px}.home-art .nucleus i{width:27px;height:27px}.home-grid{grid-template-columns:1fr}.home-art{min-height:310px}.universe-orbit{grid-template-columns:repeat(6,1fr);gap:7px}.universe-orbit span{width:37px;height:37px}.dashboard-switch button{font-size:12px;padding:8px 10px}.visual-people a{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.home-art .nucleus,.home-art .electron-orbit,.universe-orbit span{animation:none!important}}
+
+/* Light theme parity: force shared tokens through mobile and desktop components. */
+:root[data-theme="light"]{color-scheme:light;--bg:#f6f4fc;--panel:#ffffffd9;--line:#ded8eb;--text:#211a32;--muted:#6f687d;--purple:#7848e8;--pink:#d94da9;--orange:#d97732;--uv-glass-tint:rgba(255,255,255,.64);--uv-glass-edge:rgba(65,48,100,.18);--uv-glass-highlight:rgba(255,255,255,.9);}
+:root[data-theme="light"] body,:root[data-theme="light"] main,:root[data-theme="light"] .wrap{color:var(--text)}
+:root[data-theme="light"] .home-hero,:root[data-theme="light"] .explore-intro,:root[data-theme="light"] .hero{background-color:transparent}
+:root[data-theme="light"] .muted,:root[data-theme="light"] .home-hero p,:root[data-theme="light"] .home-info p,:root[data-theme="light"] .theme-card-body p,:root[data-theme="light"] .dashboard-page p{color:var(--muted)}
+:root[data-theme="light"] .profile-card,:root[data-theme="light"] .settings-card,:root[data-theme="light"] .auth-panel,:root[data-theme="light"] .auth-card,:root[data-theme="light"] .modalbox,:root[data-theme="light"] .settings-panel,:root[data-theme="light"] .dashboard-panel,:root[data-theme="light"] .dashboard-stat,:root[data-theme="light"] .home-info,:root[data-theme="light"] .latest-item,:root[data-theme="light"] .theme-card,:root[data-theme="light"] .article{background:var(--uv-glass-tint)!important;color:var(--text);border-color:var(--uv-glass-edge)!important}
+:root[data-theme="light"] input,:root[data-theme="light"] select,:root[data-theme="light"] textarea{background:rgba(255,255,255,.78);color:var(--text);border-color:var(--uv-glass-edge)}
+:root[data-theme="light"] button:not(.home-primary):not(.auth-action):not(.auth-submit),:root[data-theme="light"] .dashboard-switch button{color:var(--text)}
+:root[data-theme="light"] footer{color:var(--muted);border-color:var(--line)}
