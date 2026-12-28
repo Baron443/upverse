@@ -4,7 +4,18 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Explorer" };
 
-type Category = { id: string; slug: string; name: string; description: string | null };\n\nconst featured: Record<string, { name: string; file: string }[]> = {\n  mindset: [{ name: "Michael Jordan", file: "MichaelJordan.jpg" }, { name: "Kobe Bryant", file: "Kobe_Bryant1.jpg" }, { name: "David Goggins", file: "DavidGogginsMay08.jpg" }],\n  musique: [{ name: "Kalash Criminel", file: "Kalash_Criminel_en_2023.png" }, { name: "Tiakola", file: "Tiakola.jpg" }, { name: "Gazo", file: "Gazo.jpg" }, { name: "Ninho", file: "Ninho.jpg" }, { name: "Himra", file: "Himra.jpg" }],\n  "culture-pop": [{ name: "Drake", file: "Drake.png" }, { name: "Tupac", file: "Tupac_xxx.jpg" }, { name: "XXXTentacion", file: "XXXTentacion.jpg" }],\n  manga: [{ name: "Naruto", file: "Naruto_Uzumaki.jpg" }, { name: "Black Clover", file: "Black_Clover.jpg" }],\n  decouvertes: [{ name: "Pyramides", file: "Pyramids_of_Giza.jpg" }, { name: "Colisée", file: "Colosseumul.jpg" }],\n  science: [{ name: "Albert Einstein", file: "Albert_Einstein_1921.jpg" }],\n  sport: [{ name: "Cristiano Ronaldo", file: "Cristiano_Ronaldo_entrenando.jpg" }, { name: "Lionel Messi", file: "Lionel_messi.jpg" }, { name: "Lamine Yamal", file: "Lamine_Yamal_in_2025_(cropped).jpg" }],\n  tabou: [{ name: "Éducation sexuelle", file: "Human_reproductive_system_en.svg" }]\n};
+type Category = { id: string; slug: string; name: string; description: string | null };
+
+const featured: Record<string, { name: string; file: string }[]> = {
+  mindset: [{ name: "Michael Jordan", file: "MichaelJordan.jpg" }, { name: "Kobe Bryant", file: "Kobe_Bryant1.jpg" }, { name: "David Goggins", file: "DavidGogginsMay08.jpg" }],
+  musique: [{ name: "Kalash Criminel", file: "Kalash_Criminel_en_2023.png" }, { name: "Tiakola", file: "Tiakola.jpg" }, { name: "Gazo", file: "Gazo.jpg" }, { name: "Ninho", file: "Ninho.jpg" }, { name: "Himra", file: "Himra.jpg" }],
+  "culture-pop": [{ name: "Drake", file: "Drake.png" }, { name: "Tupac", file: "Tupac_xxx.jpg" }, { name: "XXXTentacion", file: "XXXTentacion.jpg" }],
+  manga: [{ name: "Naruto", file: "Naruto_Uzumaki.jpg" }, { name: "Black Clover", file: "Black_Clover.jpg" }],
+  decouvertes: [{ name: "Pyramides", file: "Pyramids_of_Giza.jpg" }, { name: "Colisée", file: "Colosseumul.jpg" }],
+  science: [{ name: "Albert Einstein", file: "Albert_Einstein_1921.jpg" }],
+  sport: [{ name: "Cristiano Ronaldo", file: "Cristiano_Ronaldo_entrenando.jpg" }, { name: "Lionel Messi", file: "Lionel_messi.jpg" }, { name: "Lamine Yamal", file: "Lamine_Yamal_in_2025_(cropped).jpg" }],
+  tabou: [{ name: "Éducation sexuelle", file: "Human_reproductive_system_en.svg" }]
+};
 
 export default async function ExplorePage() {
   const supabase = await createClient();
