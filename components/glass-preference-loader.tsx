@@ -19,7 +19,7 @@ function applyTheme(theme: string | null) {
 export default function GlassPreferenceLoader() {
   useEffect(() => {
     let active = true;
-    const localTheme = localStorage.getItem("ulimverse-theme") || localStorage.getItem("ulimverse-theme");
+    const localTheme = localStorage.getItem("ulimverse-theme");
     applyTheme(localTheme);
 
     fetch("/api/member/preferences", { cache: "no-store" })

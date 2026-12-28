@@ -1,0 +1,98 @@
+/* UlimVerse — shared Liquid Glass layer for GitHub Pages + Next.js
+   Unified tokens and surface treatment. Inspired by glass materials; not Apple-owned code/assets. */
+:root{
+  --uv-glass-blur:28px;
+  --uv-glass-saturation:220%;
+  --uv-glass-tint:color-mix(in srgb,var(--panel,#141320) 48%,transparent);
+  --uv-glass-edge:color-mix(in srgb,var(--text,#f4f2fb) 24%,transparent);
+  --uv-glass-highlight:rgba(255,255,255,.34);
+  --uv-glass-shadow:0 18px 55px rgba(0,0,0,.22),0 2px 10px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(255,255,255,.08);
+}
+:root[data-theme="light"]{
+  --uv-glass-tint:rgba(255,255,255,.48);
+  --uv-glass-edge:rgba(65,48,100,.18);
+  --uv-glass-highlight:rgba(255,255,255,.82);
+  --uv-glass-shadow:0 18px 48px rgba(52,36,88,.12),0 2px 10px rgba(52,36,88,.08),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(80,60,120,.08);
+}
+:root[data-theme="dark"]{
+  --uv-glass-tint:rgba(18,17,31,.42);
+  --uv-glass-edge:rgba(255,255,255,.2);
+  --uv-glass-highlight:rgba(255,255,255,.2);
+}
+html{color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+body{
+  background-color:var(--bg,#090910);
+  background-image:radial-gradient(ellipse at 12% 0%,color-mix(in srgb,var(--purple,#9b72ff) 14%,transparent),transparent 42%),radial-gradient(ellipse at 92% 78%,color-mix(in srgb,var(--pink,#ed77d7) 10%,transparent),transparent 38%);
+  background-attachment:fixed;
+}
+:root[data-theme="light"] body{
+  background-image:radial-gradient(ellipse at 12% 0%,rgba(165,135,255,.12),transparent 42%),radial-gradient(ellipse at 92% 78%,rgba(220,115,190,.08),transparent 38%);
+}
+header,.site-header{
+  background:var(--uv-glass-tint)!important;
+  border-color:var(--uv-glass-edge)!important;
+  backdrop-filter:blur(var(--uv-glass-blur)) saturate(var(--uv-glass-saturation)) contrast(1.04);
+  -webkit-backdrop-filter:blur(var(--uv-glass-blur)) saturate(var(--uv-glass-saturation)) contrast(1.04);
+  box-shadow:0 8px 30px rgba(0,0,0,.08),inset 0 1px 0 var(--uv-glass-highlight);
+}
+.glass-surface,.dashboard-stat,.dashboard-panel,.glass-control,.feed-glass,.feed-card,.feed-side-card,.profile-card,.settings-card,.home-info,.latest-item,.tile,.article,.auth-panel,.theme-card,.law-card,.modalbox,.auth-card,.auth-dialog,.newsletter,.settings-panel{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:var(--uv-glass-tint)!important;
+  border:1px solid var(--uv-glass-edge)!important;
+  backdrop-filter:blur(var(--uv-glass-blur)) saturate(var(--uv-glass-saturation)) contrast(1.04);
+  -webkit-backdrop-filter:blur(var(--uv-glass-blur)) saturate(var(--uv-glass-saturation)) contrast(1.04);
+  box-shadow:var(--uv-glass-shadow);
+  transition:background .24s ease,border-color .24s ease,box-shadow .24s ease,transform .24s ease;
+}
+.glass-surface::before,.dashboard-stat::before,.dashboard-panel::before,.glass-control::before,.feed-glass::before,.feed-card::before,.feed-side-card::before,.profile-card::before,.settings-card::before,.home-info::before,.latest-item::before,.tile::before,.article::before,.auth-panel::before,.theme-card::before,.law-card::before,.modalbox::before,.auth-card::before,.auth-dialog::before,.newsletter::before,.settings-panel::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(145deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,.035) 22%,transparent 48%,rgba(255,255,255,.055) 100%);
+}
+:root[data-theme="light"] .glass-surface::before,:root[data-theme="light"] .dashboard-stat::before,:root[data-theme="light"] .dashboard-panel::before,:root[data-theme="light"] .glass-control::before,:root[data-theme="light"] .feed-card::before,:root[data-theme="light"] .feed-side-card::before,:root[data-theme="light"] .profile-card::before,:root[data-theme="light"] .settings-card::before,:root[data-theme="light"] .home-info::before,:root[data-theme="light"] .latest-item::before,:root[data-theme="light"] .tile::before,:root[data-theme="light"] .article::before,:root[data-theme="light"] .auth-panel::before,:root[data-theme="light"] .theme-card::before,:root[data-theme="light"] .law-card::before,:root[data-theme="light"] .modalbox::before,:root[data-theme="light"] .newsletter::before{
+  background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(255,255,255,.18) 30%,transparent 58%,rgba(255,255,255,.24));
+}
+.glass-surface:hover,.dashboard-stat:hover,.dashboard-panel:hover,.glass-control:hover,.feed-card:hover,.feed-side-card:hover,.profile-card:hover,.settings-card:hover,.home-info:hover,.latest-item:hover,.tile:hover,.article:hover,.theme-card:hover,.law-card:hover,.newsletter:hover{
+  border-color:color-mix(in srgb,var(--purple,#9b72ff) 52%,var(--uv-glass-edge))!important;
+  box-shadow:0 22px 65px rgba(0,0,0,.26),0 0 0 1px color-mix(in srgb,var(--purple,#9b72ff) 12%,transparent),inset 0 1px 0 rgba(255,255,255,.4);
+}
+button,a,.theme-choice,.interest-choice,.dashboard-switch button,.profile-photo-picker{
+  -webkit-tap-highlight-color:transparent;
+}
+button:active,a:active,.theme-card:active,.tile:active,.article:active{
+  transform:scale(.985);
+  filter:brightness(1.08);
+}
+.home-primary,.home-secondary,.settings-action,.profile-save,.auth-action,.newsletter button,.dashboard-switch button.active{
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 8px 24px color-mix(in srgb,var(--purple,#9b72ff) 22%,transparent),inset 0 1px 0 rgba(255,255,255,.45);
+  backdrop-filter:blur(12px) saturate(180%);
+  -webkit-backdrop-filter:blur(12px) saturate(180%);
+}
+input,select,textarea,.audio,.theme-choice,.interest-choice,.dashboard-switch{
+  background:color-mix(in srgb,var(--panel,#141320) 58%,transparent);
+  border-color:var(--uv-glass-edge);
+  color:var(--text,#f4f2fb);
+  backdrop-filter:blur(18px) saturate(170%);
+  -webkit-backdrop-filter:blur(18px) saturate(170%);
+}
+:root[data-theme="light"] input,:root[data-theme="light"] select,:root[data-theme="light"] textarea,:root[data-theme="light"] .audio,:root[data-theme="light"] .theme-choice,:root[data-theme="light"] .interest-choice,:root[data-theme="light"] .dashboard-switch{
+  background:rgba(255,255,255,.62);color:var(--text,#211a32);
+}
+.modal,.auth-modal{background:rgba(4,4,12,.38)!important;backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%)}
+:root[data-theme="light"] .modal,:root[data-theme="light"] .auth-modal{background:rgba(80,60,120,.18)!important}
+@media(max-width:700px){
+  :root{--uv-glass-blur:24px}
+  .glass-surface,.dashboard-stat,.dashboard-panel,.glass-control,.feed-card,.feed-side-card,.profile-card,.settings-card,.home-info,.latest-item,.tile,.article,.auth-panel,.theme-card,.law-card,.modalbox,.newsletter,.settings-panel{
+    backdrop-filter:blur(var(--uv-glass-blur)) saturate(190%);
+    -webkit-backdrop-filter:blur(var(--uv-glass-blur)) saturate(190%);
+  }
+}
+@supports not ((backdrop-filter:blur(1px))){
+  header,.site-header,.glass-surface,.dashboard-stat,.dashboard-panel,.glass-control,.feed-card,.feed-side-card,.profile-card,.settings-card,.home-info,.latest-item,.tile,.article,.auth-panel,.theme-card,.law-card,.modalbox,.newsletter,.settings-panel{background:var(--panel,#141320)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important}
+}
