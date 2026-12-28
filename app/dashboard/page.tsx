@@ -27,10 +27,13 @@ export default async function DashboardPage() {
   const categoryNames = new Map(categories.map(category => [category.slug, category.name]));
   const activity = activityResult.data || [];
   const grouped = new Map<string, number>();
+  const daily = new Map<string, number>();
   const days = new Set<string>();
   for (const item of activity) {
     if (item.category_slug) grouped.set(item.category_slug, (grouped.get(item.category_slug) || 0) + item.seconds_spent);
-    days.add(new Date(item.started_at).toISOString().slice(0, 10));
+    const day = new Date(item.started_at).toISOString().slice(0, 10);
+    days.add(day);
+    daily.set(day, (daily.get(day) || 0) + item.seconds_spent);
   }
   const categoryStats = [...grouped.entries()]
     .map(([slug, seconds]) => ({ slug, name: categoryNames.get(slug) || slug, minutes: Math.round(seconds / 60) }))
@@ -39,7 +42,7 @@ export default async function DashboardPage() {
   return <>
     <SiteHeader />
     <DashboardExperience
-      initialMode={preferenceResult.data?.dashboard_view === "ninja" ? "ninja" : "classic"}
+      initialMode={["classic", "ninja", "curve", "diagram"].includes(preferenceResult.data?.dashboard_view || "") ? preferenceResult.data!.dashboard_view as "classic" | "ninja" | "curve" | "diagram" : "classic"}
       initialBlur={preferenceResult.data?.background_blur ?? 18}
       initialInterests={preferenceResult.data?.interest_slugs ?? []}
       categories={categories}
@@ -53,6 +56,6 @@ export default async function DashboardPage() {
         categories: categoryStats
       }}
     />
-    <footer><div className="wrap">OmniVerse — <a href="/app">Retour au fil d’actualité</a></div></footer>
+    <footer><div className="wrap">UlimVerse — <a href="/app">Retour au fil d’actualité</a></div></footer>
   </>;
 }

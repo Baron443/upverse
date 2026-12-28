@@ -20,11 +20,11 @@ renderNav();
 supabase.auth.onAuthStateChange((_event,s)=>{if(!s)window.location.replace("./");});
 const storedTheme=localStorage.getItem("ulimverse-theme")||"dark";
 document.documentElement.dataset.theme=storedTheme;
-function setTheme(mode,persist=false){document.documentElement.dataset.theme=mode;localStorage.setItem("ulimverse-theme",mode);document.querySelectorAll("[data-theme-choice]").forEach(b=>b.classList.toggle("active",b.dataset.themeChoice===mode));if(persist)void supabase.from("member_preferences").upsert({user_id:user.id,theme_mode:mode}).then(({error})=>{if(error)console.warn("UlimVerse appearance:",error.message);});}
+function setTheme(mode,persist=false){const resolved=mode==="system"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):mode;document.documentElement.dataset.theme=resolved;document.documentElement.style.colorScheme=resolved;localStorage.setItem("ulimverse-theme",mode);document.querySelectorAll("[data-theme-choice]").forEach(b=>b.classList.toggle("active",b.dataset.themeChoice===mode));if(persist)void supabase.from("member_preferences").upsert({user_id:user.id,theme_mode:mode}).then(({error})=>{if(error)console.warn("UlimVerse appearance:",error.message);});}
 function applySitePreferences(p={}){document.documentElement.classList.toggle("glass-disabled",p.liquid_glass_enabled===false);document.documentElement.style.setProperty("--site-font",'"'+(p.font_family||"DM Sans")+'"');document.documentElement.style.setProperty("--site-accent",p.accent_color||"#9b72ff");document.documentElement.style.setProperty("--site-text",p.text_color||"var(--text)");}
 function initAppearanceSettings(p={}){const glass=$("#liquidGlassToggle"),font=$("#siteFont"),accent=$("#siteAccent"),textColor=$("#siteTextColor"),status=$("#appearanceStatus");if(!glass)return;glass.checked=p.liquid_glass_enabled!==false;font.value=p.font_family||"DM Sans";accent.value=p.accent_color||"#9b72ff";textColor.value=p.text_color||"#f4f2fb";applySitePreferences(p);const save=async()=>{const values={liquid_glass_enabled:glass.checked,font_family:font.value,accent_color:accent.value,text_color:textColor.value};applySitePreferences(values);status.textContent="Enregistrement…";const {error}=await supabase.from("member_preferences").upsert({user_id:user.id,...values,updated_at:new Date().toISOString()},{onConflict:"user_id"});status.textContent=error?"Apparence appliquée, synchronisation indisponible.":"Apparence enregistrée et synchronisée.";if(error)console.warn("UlimVerse appearance sync:",error.message);};[glass,font,accent,textColor].forEach(el=>el.addEventListener("change",save));$("#appearanceReset")?.addEventListener("click",async()=>{glass.checked=true;font.value="DM Sans";accent.value="#9b72ff";textColor.value="#f4f2fb";await save();});}
 const themeButtons=document.querySelectorAll("[data-theme-choice]");
-themeButtons.forEach(b=>b.addEventListener("click",()=>setTheme(b.dataset.themeChoice,true)));
+themeButtons.forEach(b=>b.addEventListener("click",()=>setTheme(b.dataset.themeChoice,true)));window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(localStorage.getItem("ulimverse-theme")==="system")setTheme("system");});
 setTheme(storedTheme);
 const {data:appearancePrefs}=await supabase.from("member_preferences").select("theme_mode,background_blur,liquid_glass_enabled,font_family,accent_color,text_color").eq("user_id",user.id).maybeSingle();
 if(appearancePrefs?.theme_mode==="light"||appearancePrefs?.theme_mode==="dark")setTheme(appearancePrefs.theme_mode);
@@ -62,14 +62,14 @@ function categoryCard(c){
  const photoSets={
   business:[["Steve Jobs","Stevejobs.jpg"],["Jeff Bezos","Jeff_Bezos_(153327607).jpg"],["Elon Musk","Elon_Musk_(33377877458).jpg"],["Jack Ma","Jack_Ma_(292160777).jpg"]],
   sport:[["Cristiano Ronaldo","Cristiano_Ronaldo_entrenando.jpg"],["Lionel Messi","Lionel_messi.jpg"],["Lamine Yamal","Lamine_Yamal_in_2025_(cropped).jpg"]],
-  mindset:[["Michael Jordan","MichaelJordan.jpg"],["Kobe Bryant","Kobe_Bryant1.jpg"]],
+  mindset:[["Michael Jordan","MichaelJordan.jpg"],["Kobe Bryant","Kobe_Bryant1.jpg"],["David Goggins","DavidGogginsMay08.jpg"]],
   science:[["Albert Einstein","Albert_Einstein_1921.jpg"]],
-  musique:[["Tiakola","TiakolaConcert.jpg"],["Kalash Criminel","Kalash_Criminel_en_2023.png"],["Gazo","Gazo_2023.jpg"]],
-  "culture-pop":[["Colisée de Rome","ColloseumRome.jpg"]]
+  musique:[["Tiakola","TiakolaConcert.jpg"],["Kalash Criminel","Kalash_Criminel_en_2023.png"],["Gazo","Gazo 2023.jpg"],["Ninho","Ninho.jpn.jpg"],["Himra","Himra au FEMUA17 5.jpg"]],
+  "culture-pop":[["Drake","Drake.png"],["Tupac","2Pac_in_1988_color.jpg"],["XXXTentacion","XXXTentacion.jpg"]],manga:[["Naruto","Naruto_Uzumaki.jpg"],["Black Clover","Black_Clover.jpg"]],tabou:[["Éducation sexuelle","Human_reproductive_system_en.svg"]],decouvertes:[["Pyramides d’Égypte","Pyramids_of_Giza.jpg"],["Colisée de Rome","Colosseumul.jpg"]]
  };
  const photos=photoSets[c.slug]||[];
- const photoStrip=photos.length?'<div class="visual-people">'+photos.map(([name,file])=>'<a href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file)+'" target="_blank" rel="noopener noreferrer" title="Photo de '+escapeHTML(name)+' — Wikimedia Commons"><img loading="lazy" alt="'+escapeHTML(name)+'" src="https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file)+'"><span>'+escapeHTML(name)+'</span></a>').join("")+'</div>':"";
- const familiarNames={manga:"Naruto · Dragon Ball · Black Clover · One Piece",business:"Steve Jobs · Jeff Bezos · Elon Musk · Jack Ma",sport:"Cristiano · Messi · Yamal",mindset:"Michael Jordan · Kobe Bryant",musique:"Tiakola · Kalash Criminel · Gazo · Ninho · Himra",science:"Albert Einstein · laboratoire","culture-pop":"Jaden Smith · Colisée de Rome",technologie:"Satellites · géants de la tech",informatique:"Ordinateurs · systèmes · code",lifestyle:"Stars · routines · inspiration"};
+ const photoStrip=photos.length?'<div class="visual-people">'+photos.map(([name,file])=>'<a href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file)+'" target="_blank" rel="noopener noreferrer" title="Photo de '+escapeHTML(name)+' — Wikimedia Commons"><img loading="lazy" alt="'+escapeHTML(name)+'" src="https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file)+'" onerror="this.hidden=true"><span>'+escapeHTML(name)+'</span></a>').join("")+'</div>':"";
+ const familiarNames={manga:"Naruto · Dragon Ball · Black Clover · One Piece",business:"Steve Jobs · Jeff Bezos · Elon Musk · Jack Ma",sport:"Cristiano Ronaldo · Lionel Messi · Lamine Yamal",mindset:"Michael Jordan · Kobe Bryant · David Goggins",musique:"Tiakola · Kalash Criminel · Gazo · Ninho · Himra",science:"Albert Einstein · laboratoire","culture-pop":"Drake · Tupac · XXXTentacion",decouvertes:"Pyramides · Colisée · monuments",manga:"Naruto · Black Clover · One Piece · Dragon Ball",tabou:"Corps · santé · relations · prévention",technologie:"Satellites · géants de la tech",informatique:"Ordinateurs · systèmes · code",lifestyle:"Stars · routines · inspiration"};
  const names=c.slug==="business"?"":(familiarNames[c.slug]||"");
  return '<a class="theme-card theme-'+escapeHTML(c.slug)+' '+artClass(c.slug)+'" href="./topic.html?category='+encodeURIComponent(c.slug)+'"><div class="theme-card-art" style="background-image:url(./assets/themes/'+encodeURIComponent(c.slug)+'.svg)"><span class="theme-card-label">'+escapeHTML(c.name)+'</span>'+photoStrip+(names?'<small class="visual-names">'+escapeHTML(names)+'</small>':"")+'</div><div class="theme-card-body"><h3>'+escapeHTML(c.name)+'</h3><p>'+escapeHTML(c.description||"Un univers à découvrir.")+'</p><small>'+count+' contenu(s) · Explorer ↗</small></div></a>';
 }
@@ -78,9 +78,7 @@ if(page==="explore"){
  if(target)target.innerHTML=list.map(categoryCard).join("")||'<div class="empty">Aucun univers disponible.</div>';
 }
 if(page==="home"){
- const count=articles.length;
- $("#homeArticleCount").textContent=count+" contenus disponibles";
- $("#homeThemeCount").textContent=(cats||[]).filter(c=>c.slug!=="snipling-mentality").length+" univers à explorer";
+ 
  const [prefs,activity,events,favorites,dismissed]=await Promise.all([
   supabase.from("member_preferences").select("interest_slugs").eq("user_id",user.id).maybeSingle(),
   supabase.from("member_activity_sessions").select("category_slug,seconds_spent").eq("user_id",user.id),
@@ -99,7 +97,7 @@ if(page==="home"){
  target.addEventListener("click",async e=>{const save=e.target.closest("[data-save-article]");const hide=e.target.closest("[data-dismiss-article]");if(save){save.disabled=true;const id=save.dataset.saveArticle,slug=save.dataset.category;const {error}=await supabase.from("favorites").upsert({user_id:user.id,content_id:id},{onConflict:"user_id,content_id",ignoreDuplicates:true});if(!error){recordContentEvent(id,slug,"save");save.textContent="Enregistré ✓";}else{save.disabled=false;save.textContent="Erreur";}}if(hide){const id=hide.dataset.dismissArticle,slug=hide.dataset.category;recordContentEvent(id,slug,"dismiss");hide.closest(".latest-item").remove();}});
 }
 if(page==="dashboard"){
- const status=$("#dashboardStatus"),blur=$("#glassBlur"),blurLabel=$("#glassBlurValue"),classic=$("#dashboardClassic"),ninja=$("#dashboardNinja"),modeButtons=document.querySelectorAll("[data-dashboard-mode]");
+ const status=$("#dashboardStatus"),blur=$("#glassBlur"),blurLabel=$("#glassBlurValue"),classic=$("#dashboardClassic"),ninja=$("#dashboardNinja"),curve=$("#dashboardCurve"),diagram=$("#dashboardDiagram"),modeButtons=document.querySelectorAll("[data-dashboard-mode]");
  const [pref,activity,quiz,challenge,lesson,posts]=await Promise.all([
   supabase.from("member_preferences").select("dashboard_view,background_blur,interest_slugs").eq("user_id",user.id).maybeSingle(),
   supabase.from("member_activity_sessions").select("category_slug,seconds_spent,started_at").eq("user_id",user.id),
@@ -114,7 +112,7 @@ if(page==="dashboard"){
  sessions.forEach(x=>{if(x.category_slug)secondsByCategory.set(x.category_slug,(secondsByCategory.get(x.category_slug)||0)+x.seconds_spent);if(x.started_at)activeDays.add(new Date(x.started_at).toISOString().slice(0,10));});
  const totalSeconds=sessions.reduce((s,x)=>s+x.seconds_spent,0);
  const categoryStats=[...(secondsByCategory.entries())].map(([slug,seconds])=>({slug,name:cats.find(c=>c.slug===slug)?.name||slug,seconds})).sort((a,b)=>b.seconds-a.seconds);
- const mode=pref.data?.dashboard_view==="ninja"?"ninja":"classic";
+ const mode=["classic","ninja","curve","diagram"].includes(pref.data?.dashboard_view)?pref.data.dashboard_view:"classic";
  const blurValue=Math.max(0,Math.min(32,Number(pref.data?.background_blur??18)));
  document.documentElement.style.setProperty("--glass-blur",blurValue+"px");localStorage.setItem("ulimverse-glass-blur",String(blurValue));blur.value=blurValue;blurLabel.textContent=blurValue+" px";
  $("#dashTotalTime").textContent=Math.floor(totalSeconds/3600)+" h "+Math.floor((totalSeconds%3600)/60)+" min";
@@ -132,7 +130,14 @@ if(page==="dashboard"){
  const names=labels.map((x,i)=>'<text x="'+(150+Math.cos(angle(i))*132)+'" y="'+(150+Math.sin(angle(i))*132)+'" text-anchor="middle" dominant-baseline="middle" class="radar-label">'+x+'</text>').join("");
  $("#ninjaRadar").innerHTML='<svg viewBox="0 0 300 300" role="img" aria-label="Profil Ninja, indicateurs d’activité">'+grid+axes+polygon+names+'</svg>';
  $("#ninjaMetrics").innerHTML=labels.map((x,i)=>'<div class="ninja-metric"><span>'+x+'</span><strong>'+weights[i]+'/100</strong><small>Indicateur basé sur l’activité</small></div>').join("");
- const setMode=(m,persist=true)=>{classic.hidden=m!=="classic";ninja.hidden=m!=="ninja";modeButtons.forEach(b=>b.classList.toggle("active",b.dataset.dashboardMode===m));if(persist)void savePreferences({dashboard_view:m});};
+ const daily=new Map();sessions.forEach(x=>{if(!x.started_at)return;const day=new Date(x.started_at).toISOString().slice(0,10);daily.set(day,(daily.get(day)||0)+Number(x.seconds_spent||0));});
+ const days=[...daily.entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice(-14);
+ const curveHost=$("#activityCurve");
+ if(curveHost){const vals=days.map(x=>x[1]/60),max=Math.max(1,...vals),pts=vals.map((v,i)=>[32+i*(616/Math.max(1,vals.length-1)),208-(v/max)*160]);const poly=pts.map(p=>p.join(",")).join(" ");const grid=[48,88,128,168,208].map(y=>'<line x1="32" y1="'+y+'" x2="648" y2="'+y+'" class="curve-grid"/>').join("");const dots=pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" class="curve-dot"/>').join("");const labels=days.map((x,i)=>i%Math.max(1,Math.ceil(days.length/5))===0?'<text x="'+pts[i][0]+'" y="238" text-anchor="middle" class="curve-label">'+x[0].slice(5)+'</text>':"").join("");curveHost.innerHTML=days.length?'<svg viewBox="0 0 680 255" role="img" aria-label="Courbe de minutes d’activité par jour">'+grid+'<polyline points="'+poly+'" class="curve-line"/>'+dots+labels+'</svg>':'<p class="muted">La courbe apparaîtra après plusieurs jours d’activité enregistrée.</p>';}
+ const donutHost=$("#activityDonut"),palette=["#9b72ff","#ed77d7","#ffad70","#29c7c0","#4ca8dc","#b9ed45","#f06b8f","#7b8dff"];
+ if(donutHost){const total=categoryStats.reduce((s,x)=>s+x.seconds,0);let offset=0;const segments=categoryStats.slice(0,8).map((x,i)=>{const share=total?x.seconds/total:0,dash=share*314,html='<circle cx="120" cy="120" r="50" fill="none" stroke="'+palette[i%palette.length]+'" stroke-width="24" stroke-dasharray="'+dash+' '+(314-dash)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 120 120)" class="donut-segment"/>';offset+=dash;return html;}).join("");donutHost.innerHTML=total?'<svg viewBox="0 0 240 240" role="img" aria-label="Diagramme circulaire du temps par univers">'+segments+'<text x="120" y="116" text-anchor="middle" class="donut-center">'+Math.round(total/60)+' min</text><text x="120" y="137" text-anchor="middle" class="donut-sub">au total</text></svg>':'<p class="muted">Le diagramme apparaîtra après tes premières visites.</p>';}
+ $("#diagramLegend").innerHTML=categoryStats.slice(0,8).map((x,i)=>'<div class="ninja-metric"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+palette[i%palette.length]+';margin-right:8px"></i>'+escapeHTML(x.name)+'</span><strong>'+Math.round(x.seconds/60)+' min</strong></div>').join("");
+ const setMode=(m,persist=true)=>{classic.hidden=m!=="classic";ninja.hidden=m!=="ninja";curve.hidden=m!=="curve";diagram.hidden=m!=="diagram";modeButtons.forEach(b=>b.classList.toggle("active",b.dataset.dashboardMode===m));if(persist)void savePreferences({dashboard_view:m});};
  modeButtons.forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.dashboardMode,true)));setMode(mode,false);
  async function savePreferences(values){status.textContent="Enregistrement…";const {error}=await supabase.from("member_preferences").upsert({user_id:user.id,...values});status.textContent=error?"Échec de sauvegarde":"Préférences enregistrées";if(error)console.warn(error);}
  blur.addEventListener("input",()=>{const n=Number(blur.value);document.documentElement.style.setProperty("--glass-blur",n+"px");localStorage.setItem("ulimverse-glass-blur",String(n));blurLabel.textContent=n+" px";clearTimeout(window.__uvBlurTimer);window.__uvBlurTimer=setTimeout(()=>savePreferences({background_blur:n}),300);});
