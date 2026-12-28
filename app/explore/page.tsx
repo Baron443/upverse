@@ -8,8 +8,8 @@ type Category = { id: string; slug: string; name: string; description: string | 
 
 const featured: Record<string, { name: string; file: string }[]> = {
   mindset: [{ name: "Michael Jordan", file: "MichaelJordan.jpg" }, { name: "Kobe Bryant", file: "Kobe_Bryant1.jpg" }, { name: "David Goggins", file: "DavidGogginsMay08.jpg" }],
-  musique: [{ name: "Kalash Criminel", file: "Kalash_Criminel_en_2023.png" }, { name: "Tiakola", file: "Tiakola.jpg" }, { name: "Gazo", file: "Gazo.jpg" }, { name: "Ninho", file: "Ninho.jpg" }, { name: "Himra", file: "Himra.jpg" }],
-  "culture-pop": [{ name: "Drake", file: "Drake.png" }, { name: "Tupac", file: "Tupac_xxx.jpg" }, { name: "XXXTentacion", file: "XXXTentacion.jpg" }],
+  musique: [{ name: "Kalash Criminel", file: "Kalash_Criminel_en_2023.png" }, { name: "Tiakola", file: "TiakolaConcert.jpg" }, { name: "Gazo", file: "Gazo 2023.jpg" }, { name: "Ninho", file: "Ninho.jpn.jpg" }, { name: "Himra", file: "Himra au FEMUA17 5.jpg" }],
+  "culture-pop": [{ name: "Drake", file: "Drake.png" }, { name: "Tupac", file: "2Pac_in_1988_color.jpg" }, { name: "XXXTentacion", file: "XXXTentacion.jpg" }],
   manga: [{ name: "Naruto", file: "Naruto_Uzumaki.jpg" }, { name: "Black Clover", file: "Black_Clover.jpg" }],
   decouvertes: [{ name: "Pyramides", file: "Pyramids_of_Giza.jpg" }, { name: "Colisée", file: "Colosseumul.jpg" }],
   science: [{ name: "Albert Einstein", file: "Albert_Einstein_1921.jpg" }],
