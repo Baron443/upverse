@@ -18,11 +18,8 @@ export default function HomePage() {
               </div>
               <div className="note">PRECISION IN FOCUS, POWER IN ACTION.</div>
             </div>
-            <div className="home-art" aria-hidden="true">
-              <div className="home-orb" />
-              <div className="orbit-tag orbit-one">CURIOSITÉ<br /><b>Explore le monde.</b></div>
-              <div className="orbit-tag orbit-two">CRÉATIVITÉ<br /><b>Ose imaginer.</b></div>
-              <div className="orbit-tag orbit-three">PROGRESSION<br /><b>Continue d'évoluer.</b></div>
+            <div className="home-art" aria-label="Atome animé, curiosité, créativité et progression">
+              <div className="atom-visual"><div className="nucleus"><i className="proton">+</i><i className="neutron">●</i><i className="proton">+</i><i className="neutron">●</i><i className="proton">+</i><i className="neutron">●</i><i className="proton">+</i><i className="neutron">●</i><i className="proton">+</i></div><span className="electron-orbit orbit-a"><i className="electron"/><b className="orbit-label">CURIOSITÉ</b></span><span className="electron-orbit orbit-b"><i className="electron"/><b className="orbit-label">CRÉATIVITÉ</b></span><span className="electron-orbit orbit-c"><i className="electron"/><b className="orbit-label">PROGRESSION</b></span></div><div className="twelve-universes"><div className="universe-orbit">{Array.from({length:12},(_,i)=><span key={i}>{String(i+1).padStart(2,"0")}</span>)}</div><p className="universe-caption">12 mondes. Une infinité de découvertes.</p></div>
             </div>
           </div>
         </section>
