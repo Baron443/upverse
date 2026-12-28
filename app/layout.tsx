@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "../assets/liquid-glass.css";
+import "../assets/feature-completion.css";
 import LegalFooter from "@/components/legal-footer";
 import ActivityTracker from "@/components/activity-tracker";
 import GlassPreferenceLoader from "@/components/glass-preference-loader";
