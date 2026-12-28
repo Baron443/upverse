@@ -134,7 +134,7 @@ export default function DashboardExperience({ initialMode, initialBlur, initialI
             })}</div> : <p className="dashboard-empty">Ton suivi commencera à se remplir au fil de tes visites.</p>}
           </section>
         </>
-      ) : (
+      ) : mode === "ninja" ? (
         <section className="ninja-layout">
           <article className="dashboard-panel glass-surface ninja-card">
             <div className="eyebrow">FICHE DE PROGRESSION</div><h2>Profil Shinobi</h2><p>Un radar inspiré des fiches de statistiques ninja. Les valeurs représentent des indicateurs d’activité mesurés, pas une note sur ta valeur personnelle.</p>
