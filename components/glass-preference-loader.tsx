@@ -22,7 +22,7 @@ export default function GlassPreferenceLoader() {
     const localTheme = localStorage.getItem("ulimverse-theme");
     applyTheme(localTheme);
 
-    fetch("/api/member/preferences", { cache: "no-store" })
+    const onSystemThemeChange = () => { if (localStorage.getItem("ulimverse-theme") === "system") applyTheme("system"); };\n    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", onSystemThemeChange);\n\n    fetch("/api/member/preferences", { cache: "no-store" })
       .then(response => response.ok ? response.json() as Promise<MemberPreferences> : null)
       .then(data => {
         if (!active || !data) return;
@@ -34,7 +34,7 @@ export default function GlassPreferenceLoader() {
       })
       .catch(() => {});
 
-    return () => { active = false; };
+    return () => { active = false; window.matchMedia("(prefers-color-scheme: dark)").removeEventListener("change", onSystemThemeChange); };
   }, []);
   return null;
 }
