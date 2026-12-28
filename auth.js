@@ -164,13 +164,13 @@ $("#phoneRequest").addEventListener("click", async () => {
   button.disabled = true;
   try {
     status("Envoi du code SMS…");
-    const { error } = await supabase.auth.signInWithOtp({ phone, options: { shouldCreateUser: true } });
+    const { error } = await supabase.auth.signInWithOtp({ phone, options: { shouldCreateUser: emailMode === "signup" } });
     if (error) throw error;
     pendingPhone = phone;
     $("#phoneCodeRow").hidden = false;
     status("Code envoyé. Saisis le code reçu par SMS.");
   } catch (error) {
-    status(error.message || "Impossible d'envoyer le SMS. Vérifie le fournisseur SMS dans Supabase.", true);
+    status(error.message || "Impossible d'envoyer le SMS. Vérifie que Phone Auth est activé et qu'un fournisseur SMS valide est configuré dans Supabase.", true);
   } finally {
     button.disabled = false;
   }
@@ -178,7 +178,7 @@ $("#phoneRequest").addEventListener("click", async () => {
 $("#phoneVerify").addEventListener("click", async () => {
   const token = $("#phoneCode").value.trim();
   if (!pendingPhone || !/^\d{4,8}$/.test(token)) {
-    status("Saisis le code de vérification reçu par SMS.", true);
+    status("Saisis le code SMS à 6 chiffres reçu sur ton téléphone.", true);
     return;
   }
   try {
