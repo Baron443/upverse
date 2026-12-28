@@ -10,11 +10,11 @@ type Stats = {
   challengesDone: number;
   lessonsDone: number;
   communityPosts: number;
-  categories: { slug: string; name: string; minutes: number }[];
+  categories: { slug: string; name: string; minutes: number }[];\n  activityByDay: { date: string; minutes: number }[];
 };
 
 type Props = {
-  initialMode: "classic" | "ninja";
+  initialMode: "classic" | "ninja" | "curve" | "diagram";
   initialBlur: number;
   initialInterests: string[];
   categories: Category[];
@@ -105,7 +105,7 @@ export default function DashboardExperience({ initialMode, initialBlur, initialI
         <div><div className="eyebrow">TON ESPACE PERSONNEL</div><h1>Ton évolution, en perspective.</h1><p>Observe ton activité, tes habitudes et les univers qui retiennent ton attention.</p></div>
         <div className="dashboard-switch" role="group" aria-label="Modèle du tableau de bord">
           <button className={mode === "classic" ? "active" : ""} onClick={() => { setMode("classic"); void save({ dashboard_view: "classic" }); }}>Classique</button>
-          <button className={mode === "ninja" ? "active" : ""} onClick={() => { setMode("ninja"); void save({ dashboard_view: "ninja" }); }}>Profil Ninja</button>
+          <button className={mode === "ninja" ? "active" : ""} onClick={() => { setMode("ninja"); void save({ dashboard_view: "ninja" }); }}>Radar</button>\n          <button className={mode === "curve" ? "active" : ""} onClick={() => { setMode("curve"); void save({ dashboard_view: "curve" }); }}>Courbe</button>\n          <button className={mode === "diagram" ? "active" : ""} onClick={() => { setMode("diagram"); void save({ dashboard_view: "diagram" }); }}>Diagramme</button>
         </div>
       </section>
 
