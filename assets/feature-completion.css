@@ -39,3 +39,6 @@
 :root[data-theme="light"] input,:root[data-theme="light"] select,:root[data-theme="light"] textarea{background:rgba(255,255,255,.78);color:var(--text);border-color:var(--uv-glass-edge)}
 :root[data-theme="light"] button:not(.home-primary):not(.auth-action):not(.auth-submit),:root[data-theme="light"] .dashboard-switch button{color:var(--text)}
 :root[data-theme="light"] footer{color:var(--muted);border-color:var(--line)}
+
+.site-nav-links .nav-icon-link{display:inline-flex;align-items:center;gap:7px}.site-nav-links .nav-icon-link>span:first-child{font-size:19px;line-height:1;color:var(--purple);min-width:20px;text-align:center}.mini-person{display:block;width:25px;height:25px;flex:0 0 25px;border-radius:50%;background-size:cover;background-position:center;background-color:#272238;border:1px solid #ffffff35}
+@media(max-width:760px){.site-nav{flex-wrap:wrap;min-height:72px;padding:8px 0}.site-nav-links{order:3;width:100%;display:flex;justify-content:space-around;gap:8px}.site-nav-links .nav-icon-link{flex-direction:column;gap:3px;font-size:10px}.site-nav-links .nav-icon-link>span:first-child{font-size:18px}}
