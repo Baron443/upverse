@@ -64,8 +64,8 @@ function categoryCard(c){
   sport:[["Cristiano Ronaldo","Cristiano_Ronaldo_entrenando.jpg"],["Lionel Messi","Lionel_messi.jpg"],["Lamine Yamal","Lamine_Yamal_in_2025_(cropped).jpg"]],
   mindset:[["Michael Jordan","MichaelJordan.jpg"],["Kobe Bryant","Kobe_Bryant1.jpg"],["David Goggins","DavidGogginsMay08.jpg"]],
   science:[["Albert Einstein","Albert_Einstein_1921.jpg"]],
-  musique:[["Tiakola","Tiakola.jpg"],["Kalash Criminel","Kalash_Criminel_en_2023.png"],["Gazo","Gazo.jpg"],["Ninho","Ninho.jpg"],["Himra","Himra.jpg"]],
-  "culture-pop":[["Drake","Drake.png"],["Tupac","Tupac_xxx.jpg"],["XXXTentacion","XXXTentacion.jpg"]],manga:[["Naruto","Naruto_Uzumaki.jpg"],["Black Clover","Black_Clover.jpg"]],tabou:[["Éducation sexuelle","Human_reproductive_system_en.svg"]],decouvertes:[["Pyramides d’Égypte","Pyramids_of_Giza.jpg"],["Colisée de Rome","Colosseumul.jpg"]]
+  musique:[["Tiakola","TiakolaConcert.jpg"],["Kalash Criminel","Kalash_Criminel_en_2023.png"],["Gazo","Gazo 2023.jpg"],["Ninho","Ninho.jpn.jpg"],["Himra","Himra au FEMUA17 5.jpg"]],
+  "culture-pop":[["Drake","Drake.png"],["Tupac","2Pac_in_1988_color.jpg"],["XXXTentacion","XXXTentacion.jpg"]],manga:[["Naruto","Naruto_Uzumaki.jpg"],["Black Clover","Black_Clover.jpg"]],tabou:[["Éducation sexuelle","Human_reproductive_system_en.svg"]],decouvertes:[["Pyramides d’Égypte","Pyramids_of_Giza.jpg"],["Colisée de Rome","Colosseumul.jpg"]]
  };
  const photos=photoSets[c.slug]||[];
  const photoStrip=photos.length?'<div class="visual-people">'+photos.map(([name,file])=>'<a href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file)+'" target="_blank" rel="noopener noreferrer" title="Photo de '+escapeHTML(name)+' — Wikimedia Commons"><img loading="lazy" alt="'+escapeHTML(name)+'" src="https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file)+'" onerror="this.hidden=true"><span>'+escapeHTML(name)+'</span></a>').join("")+'</div>':"";
