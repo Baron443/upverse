@@ -177,7 +177,7 @@ $("#phoneRequest").addEventListener("click", async () => {
 });
 $("#phoneVerify").addEventListener("click", async () => {
   const token = $("#phoneCode").value.trim();
-  if (!pendingPhone || !/^\d{4,8}$/.test(token)) {
+  if (!pendingPhone || !/^\d{6}$/.test(token)) {
     status("Saisis le code SMS à 6 chiffres reçu sur ton téléphone.", true);
     return;
   }
