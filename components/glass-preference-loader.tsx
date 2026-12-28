@@ -8,11 +8,16 @@ type MemberPreferences = {
 };
 
 function applyTheme(theme: string | null) {
-  if (theme === "light" || theme === "dark") {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem("ulimverse-theme", theme);
+  const resolved = theme === "system"
+    ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+    : theme;
+  if (resolved === "light" || resolved === "dark") {
+    document.documentElement.dataset.theme = resolved;
+    document.documentElement.style.colorScheme = resolved;
+    localStorage.setItem("ulimverse-theme", theme || resolved);
   } else {
-    delete document.documentElement.dataset.theme;
+    document.documentElement.dataset.theme = "dark";
+    document.documentElement.style.colorScheme = "dark";
   }
 }
 
@@ -22,7 +27,13 @@ export default function GlassPreferenceLoader() {
     const localTheme = localStorage.getItem("ulimverse-theme");
     applyTheme(localTheme);
 
-    const onSystemThemeChange = () => { if (localStorage.getItem("ulimverse-theme") === "system") applyTheme("system"); };\n    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", onSystemThemeChange);\n\n    fetch("/api/member/preferences", { cache: "no-store" })
+    const onSystemThemeChange = () => {
+      if (localStorage.getItem("ulimverse-theme") === "system") applyTheme("system");
+    };
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    media.addEventListener("change", onSystemThemeChange);
+
+    fetch("/api/member/preferences", { cache: "no-store" })
       .then(response => response.ok ? response.json() as Promise<MemberPreferences> : null)
       .then(data => {
         if (!active || !data) return;
@@ -30,11 +41,16 @@ export default function GlassPreferenceLoader() {
           const blur = Math.max(0, Math.min(32, data.background_blur as number));
           document.documentElement.style.setProperty("--glass-blur", `${blur}px`);
         }
-        if (data.theme_mode === "light" || data.theme_mode === "dark") applyTheme(data.theme_mode);
+        if (data.theme_mode === "light" || data.theme_mode === "dark" || data.theme_mode === "system") {
+          applyTheme(data.theme_mode);
+        }
       })
       .catch(() => {});
 
-    return () => { active = false; window.matchMedia("(prefers-color-scheme: dark)").removeEventListener("change", onSystemThemeChange); };
+    return () => {
+      active = false;
+      media.removeEventListener("change", onSystemThemeChange);
+    };
   }, []);
   return null;
 }
