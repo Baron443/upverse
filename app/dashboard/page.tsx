@@ -56,6 +56,6 @@ export default async function DashboardPage() {
         categories: categoryStats
       }}
     />
-    <footer><div className="wrap">OmniVerse — <a href="/app">Retour au fil d’actualité</a></div></footer>
+    <footer><div className="wrap">UlimVerse — <a href="/app">Retour au fil d’actualité</a></div></footer>
   </>;
 }
